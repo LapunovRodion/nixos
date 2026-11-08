@@ -140,8 +140,10 @@ in
         mode = "dark";
         # Палитра генерируется ИЗ ОБОЕВ (Material You), а не берётся готовой.
         source = "wallpaper";
-        # m3-content — ближе всего к цветам самих обоев. Было "soft".
-        wallpaper_scheme = "m3-content";
+        # vibrant — насыщенные цвета (#f75559), а не пастель: все m3-* берут
+        # акцент светлым тоном, и красный из обоев выходит лососевым.
+        # Было "m3-content", до того "soft".
+        wallpaper_scheme = "vibrant";
         # Запасные варианты — не действуют, пока source = "wallpaper",
         # но сохранены как выбор: на них переключаться сменой source.
         builtin = "Gruvbox";
