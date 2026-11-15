@@ -850,6 +850,11 @@ in
   # (вместе с оверлеем: gamemoderun mangohud %command%). В Lutris — галка
   # «Enable Feral GameMode» в System options.
   programs.gamemode.enable = true;
+  # rtkit — выдаёт потокам PipeWire realtime-приоритет. Без него data-loop
+  # остаётся обычным SCHED_OTHER и под полной загрузкой CPU не успевает
+  # отдать буфер: в играх скрипы и треск. Проверка:
+  #   ps -eLo cls,rtprio,comm | grep data-loop   → FF/RR, не TS
+  security.rtkit.enable = true;
   # gamescope — микрокомпозитор Valve вокруг одной игры: своё разрешение,
   # FSR-апскейл, ограничение FPS, изоляция от композитора. Когда игра капризничает
   # с полноэкранным режимом под Wayland:
