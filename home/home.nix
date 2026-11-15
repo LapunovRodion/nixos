@@ -207,6 +207,9 @@ in
       ".local/state/noctalia/plugins/materialized/community/claude-companion".source =
         "${inputs.noctalia-community-plugins}/claude-companion";
 
+      # Конфиг Tridactyl (расширение ставит обёртка Zen в modules/common.nix).
+      ".config/tridactyl/tridactylrc".source = ./tridactyl/tridactylrc;
+
       # =============================================================
       # Скилл archify для Claude Code (вход archify, см. flake.nix).
       #
@@ -302,7 +305,8 @@ in
         //
         // Это кнопка «домой» и новые окна. НОВУЮ ВКЛАДКУ так не подменить:
         // у Zen нет настройки под кастомный URL, zen.urlbar.replace-newtab лишь
-        // возвращает старую страницу — для этого понадобилось бы расширение.
+        // возвращает старую страницу — это делает Tridactyl (set newtab в
+        // home/tridactyl/tridactylrc).
         //
         // browser.startup.page здесь сознательно не задан: в профиле его нет,
         // значит работает дефолт сборки, а жёсткая единица отобрала бы
@@ -316,15 +320,41 @@ in
         // Compact-режим (сайдбар выплывает по наведению) — одинаково на обеих
         // машинах; подложка под него — .zen-toolbar-background в transparent.css.
         user_pref("zen.view.compact.enable-at-startup", true);
+        // Ctrl+Tab — по недавно использованным, как Alt+Tab.
+        user_pref("browser.ctrlTab.sortByRecentlyUsed", true);
         user_pref("devtools.chrome.enabled", true);
         user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
       '';
+
+      # Хоткеи: Zen хранит их в Firefox CustomKeys (about:keyboard) —
+      # customKeys.json в профиле, только отличия от дефолта, {} = снят.
+      # Копия, как user.js: правки из about:keyboard откатываются на ребилде.
+      # Шпаргалка F1 (zen/chrome.js) читает живые бинды, её трогать не надо.
+      customKeys = pkgs.writeText "zen-customKeys.json" (builtins.toJSON (
+        # Воркспейсы — Ctrl+1…5; Alt+цифры остаются вкладкам (у Zen по
+        # умолчанию они делят Alt+цифры, поэтому 6…10 сняты).
+        lib.genAttrs (map (n: "zen-workspace-switch-${toString n}") (lib.range 6 10)) (_: { })
+        // lib.listToAttrs (map (n: {
+          name = "zen-workspace-switch-${toString n}";
+          value = { modifiers = "accel"; key = toString n; };
+        }) (lib.range 1 5))
+        // {
+          # Были в профиле до декларативного файла — сохранены как есть.
+          key_openAddons = { modifiers = "accel,shift"; key = "A"; };
+          key_inspector = { modifiers = "accel,shift"; key = "L"; };
+          # Поиск по всем вкладкам; дефолтный Ctrl+Shift+A занят дополнениями.
+          key_searchTabs = { modifiers = "accel,alt"; key = "A"; };
+          zen-duplicate-tab = { modifiers = "accel,alt"; key = "D"; };
+          # Дефолт Ctrl+Shift+* неудобен.
+          zen-new-empty-split-view = { modifiers = "accel,alt"; key = "N"; };
+        }));
     in ''
       zen="$HOME/.config/zen/${osConfig.local.zenProfileDir}"
       if [ -d "$zen" ]; then
         # rm: на месте мог остаться старый симлинк из home.file.
         run rm -f "$zen/user.js"
         run install -m644 ${userJs} "$zen/user.js"
+        run install -m644 ${customKeys} "$zen/customKeys.json"
         chrome="$zen/chrome/userChrome.css"
         if ! grep -qsF 'noctalia-transparent.css' "$chrome"; then
           run tee -a "$chrome" >/dev/null <<< '@import "noctalia-transparent.css";'

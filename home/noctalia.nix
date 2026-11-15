@@ -217,6 +217,13 @@ in
             output_path = "~/.claude/themes/noctalia.json";
           };
 
+          # Тема Tridactyl (vim-расширение в Zen). Подхватывается командой
+          # `colours noctalia` из tridactylrc — на следующем старте Zen.
+          user.tridactyl = {
+            input_path = "${./tridactyl/theme.css.in}";
+            output_path = "~/.config/tridactyl/themes/noctalia.css";
+          };
+
           # Свой шаблон kitty вместо встроенного (см. builtin_ids выше).
           # output_path тот же, что был у встроенного, поэтому строку
           # include в home.nix менять не пришлось.

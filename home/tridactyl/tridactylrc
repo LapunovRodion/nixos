@@ -1,0 +1,35 @@
+" =============================================================
+" Tridactyl в Zen. Расширение и нативный помощник ставит обёртка Zen
+" (modules/common.nix), этот файл кладёт home-manager. Помощник читает
+" его на каждом старте браузера; без перезапуска — :source.
+"
+" Конфиг — только отсюда: всё, что накликано через :set/:bind, на старте
+" стирается. Поменять бинд руками — правка здесь.
+" Шпаргалка по F1 (home/zen/chrome.js) перечисляет бинды по умолчанию —
+" сменил клавишу тут, поправь и там.
+" =============================================================
+sanitise tridactyllocal tridactylsync
+
+" Бинды по физическим клавишам: hjkl и прочие работают и на русской раскладке.
+set keyboardlayoutforce true
+set keyboardlayoutbase qwerty
+
+" Сочетания браузера и Zen важнее: Ctrl+F — поиск, Ctrl+A — выделить всё,
+" Ctrl+O — Glance во вкладку. Полстраницы остаётся на Ctrl+U / Ctrl+D.
+unbind <C-f>
+unbind <C-b>
+unbind <C-a>
+unbind <C-x>
+unbind <C-o>
+
+" Новая вкладка — своя стартовая (она же «домой» в zen user.js). Tridactyl
+" всё равно подменяет страницу новой вкладки своей, так хоть полезной.
+set newtab https://server.taila27ec6.ts.net:8445
+
+" :editor (Ctrl+I в поле ввода) — в nvim внутри kitty.
+set editorcmd kitty -e nvim %f
+
+" Цвета — шаблон noctalia (home/tridactyl/theme.css.in). Тема читается из
+" файла при этой команде, так что новые цвета после смены обоев — со
+" следующего старта Zen (или :colours noctalia).
+colours noctalia

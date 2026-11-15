@@ -1,0 +1,46 @@
+<* Тема Tridactyl — ВХОД для генератора палитры noctalia.
+   Результат: ~/.config/tridactyl/themes/noctalia.css, включает его
+   `colours noctalia` в home/tridactyl/tridactylrc. Объявление шаблона —
+   home/noctalia.nix, [theme.templates.user.tridactyl].
+   Переменные — из темы по умолчанию Tridactyl 1.25 (static/themes/default). *>
+:root {
+    --tridactyl-font-family: "JetBrainsMono Nerd Font", monospace;
+    --tridactyl-bg: {{colors.surface.default.hex}};
+    --tridactyl-fg: {{colors.on_surface.default.hex}};
+
+    --tridactyl-status-bg: {{colors.surface_container.default.hex}};
+    --tridactyl-status-fg: {{colors.on_surface.default.hex}};
+    --tridactyl-status-border: 1px solid {{colors.outline.default.hex}};
+
+    --tridactyl-search-highlight-color: {{colors.tertiary.default.hex}};
+
+    --tridactyl-hintspan-bg: {{colors.primary.default.hex}};
+    --tridactyl-hintspan-fg: {{colors.on_primary.default.hex}};
+    --tridactyl-hint-bg: {{colors.primary.default.hex}}33;
+    --tridactyl-hint-outline: 1px solid {{colors.primary.default.hex}};
+    --tridactyl-hint-active-bg: {{colors.secondary.default.hex}};
+    --tridactyl-hint-active-fg: {{colors.on_secondary.default.hex}};
+    --tridactyl-hint-active-outline: 1px solid {{colors.secondary.default.hex}};
+
+    --tridactyl-cmdl-bg: {{colors.surface_container.default.hex}};
+    --tridactyl-cmdl-fg: {{colors.on_surface.default.hex}};
+    --tridactyl-cmdl-font-family: var(--tridactyl-font-family);
+
+    --tridactyl-cmplt-bg: {{colors.surface.default.hex}};
+    --tridactyl-cmplt-fg: {{colors.on_surface.default.hex}};
+    --tridactyl-cmplt-font-family: var(--tridactyl-font-family);
+    --tridactyl-cmplt-border-top: 1px solid {{colors.outline.default.hex}};
+
+    --tridactyl-header-first-bg: {{colors.surface_container_high.default.hex}};
+    --tridactyl-header-second-bg: {{colors.surface_container.default.hex}};
+    --tridactyl-header-third-bg: {{colors.surface_container_high.default.hex}};
+
+    --tridactyl-url-fg: {{colors.tertiary.default.hex}};
+    --tridactyl-url-bg: transparent;
+
+    --tridactyl-of-bg: {{colors.primary.default.hex}};
+    --tridactyl-of-fg: {{colors.on_primary.default.hex}};
+
+    --tridactyl-highlight-box-bg: {{colors.surface_container.default.hex}};
+    --tridactyl-highlight-box-fg: {{colors.on_surface.default.hex}};
+}

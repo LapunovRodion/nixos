@@ -635,7 +635,50 @@ in
     # видеодекодер (RDD) открывал /dev/nvidia0 и будил спящую dGPU, хоть
     # VA-API и прибит к iGPU (hosts/laptop) — замер 2026-10-15: dGPU не спала
     # ~30% времени. Обратная сторона: `nvidia-offload zen-beta` не сработает.
-    (let zen = inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.beta; in
+    #
+    # Шпаргалка F1, номера вкладок и подсказки (home/zen/chrome.js) —
+    # привилегированный JS через autoconfig (mozilla.cfg). У Zen из flake он
+    # сам по себе не работает, проверено headless 2026-11-13:
+    #  - лаунчеры zen/zen-bin — симлинки в unwrapped, и Gecko ищет
+    #    defaults/pref по realpath бинаря, т.е. мимо mozilla.cfg обёртки →
+    #    копируем оба файла (≈1 МБ) внутрь обёртки;
+    #  - cfg исполняется в песочнице (нет Services/ChromeUtils) → снимаем её.
+    # Скрипт вставляется в cfg текстом: loadSubScript не берёт file://.
+    # extraPrefsFiles, а не extraPrefs: тот идёт через heredoc без кавычек,
+    # и шелл раскрыл бы доллары и обратные кавычки в JS.
+    #
+    # Расширения — политикой (ставятся/сносятся сами на обеих машинах):
+    # Tridactyl с нативным помощником (tridactylrc из файла, :editor, темы),
+    # Vimium C снят — два vim-расширения дерутся за одни клавиши.
+    # policies.json кладём в обёртку руками (ниже): после копии лаунчера Zen
+    # читает distribution/ обёртки, а там wrapFirefox пишет свой пустой —
+    # параметр extraPolicies флейка уходит в unwrapped и не доходит.
+    # Помощник обёртка линкует при каждом запуске в ~/.mozilla/native-messaging-hosts.
+    (let policies = pkgs.writeText "zen-policies.json" (builtins.toJSON {
+          policies.ExtensionSettings = {
+            "tridactyl.vim@cmcaine.co.uk" = {
+              installation_mode = "force_installed";
+              install_url = "https://addons.mozilla.org/firefox/downloads/latest/tridactyl-vim/latest.xpi";
+            };
+            "vimium-c@gdh1995.cn".installation_mode = "blocked";
+          };
+        });
+        zen = (inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.beta.override {
+          nativeMessagingHosts = [ pkgs.tridactyl-native ];
+          extraPrefsFiles = [ (pkgs.writeText "zen-chrome.cfg" ''
+            Services.obs.addObserver(window => {
+              const { document } = window;
+              ${builtins.readFile ../home/zen/chrome.js}
+            }, "browser-delayed-startup-finished");
+          '') ];
+        }).overrideAttrs (o: {
+          buildCommand = o.buildCommand + ''
+            cd $out/lib/zen-bin-*
+            for b in zen zen-bin; do cp --remove-destination "$(readlink -f $b)" $b; done
+            echo 'pref("general.config.sandbox_enabled", false);' >> defaults/pref/autoconfig.js
+            ln -sf ${policies} distribution/policies.json
+          '';
+        }); in
       if config.hardware.nvidia.prime.offload.enable then
         pkgs.symlinkJoin {
           name = "zen-beta-mesa-egl";

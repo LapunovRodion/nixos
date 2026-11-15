@@ -1,64 +1,77 @@
 /* =============================================================
- * Интерфейс Zen — «матовое стекло»: полупрозрачная подкраска цветом
- * --base поверх обоев, которые размывает композитор (window_rule zen-beta
- * в home/umbriel/config.toml).
+ * Zen: прозрачность «как в дефолтном Zen», цвет — от noctalia.
  *
- * Community-шаблон noctalia (~/.cache/noctalia/zen-browser/zen-userChrome.css)
- * заливает панели сплошным var(--base). Здесь та же специфичность и тот же
- * !important, поэтому файл должен импортироваться в chrome/userChrome.css
- * ПОСЛЕ строки noctalia:
- *   @import "noctalia-transparent.css";
- * apply.sh шаблона эту строку не трогает, так что она переживает смену обоев.
+ * Импортируется в chrome/userChrome.css ПОСЛЕ строки шаблона noctalia
+ * (~/.cache/noctalia/zen-browser/zen-userChrome.css) и перебивает его
+ * той же специфичностью. Прозрачность окна включает user.js
+ * (zen.widget.linux.transparency), размытие обоев — umbriel (window_rule
+ * zen-beta в home/umbriel/config.toml).
  *
- * Прозрачность самого окна включает user.js: zen.widget.linux.transparency.
- * Цвета текста и иконок остаются от noctalia, сайты — непрозрачные.
+ * Как Zen рисует фон сам (1.24): окно прозрачное, слои
+ * #zen-browser-background и #zen-toolbar-background (compact-сайдбар)
+ * красят ::after цветом --zen-main-browser-background(-toolbar), а ::before
+ * — его -old копией для перехода между воркспейсами. Цвет JS кладёт inline.
+ * Шаблон noctalia ставит туда сплошной --base — прозрачность пропадает.
+ *
+ * Слои НЕ прячем (прошлая версия прятала и заливала окно сама — отсюда
+ * сайдбар, который выплывал залитым наполовину). Подменяем только цвет.
+ * userChrome — user-origin: `revert` откатил бы к UA, а не к стилям Zen,
+ * поэтому значения ниже явные.
  * ============================================================= */
 
-/* Градиент темы воркспейса Zen рисует сам: слои #zen-browser-background и
- * #zen-toolbar-background (класс .zen-browser-generic-background), цвет
- * JS кладёт inline-переменными. Слои скрываем целиком, вместе с зерном.
- * visibility, а не display: из #zen-browser-background Zen читает
- * computed-цвет AccentColor.
- *
- * Кроме .zen-toolbar-background: в compact-режиме это подложка выплывающих
- * сайдбара и верхней панели. Они ложатся ПОВЕРХ страницы, а композитор
- * размывает только обои — без подложки сквозь вкладки читается сайт. */
-.zen-browser-generic-background:not(.zen-toolbar-background) {
-  visibility: hidden !important;
-}
-
-/* Подложка compact-режима — сплошная, без прозрачности и backdrop-filter:
- * полупрозрачная панель поверх страницы перекомпоновывается на каждом
- * кадре выезда и лагала.
- * В ::before/::after Zen рисует градиент воркспейса — убираем. */
-.zen-toolbar-background {
-  background: var(--base) !important;
-
-  &::before,
-  &::after {
-    display: none !important;
-  }
-}
-
 :root {
+  /* Плотность стекла: больше — читаемее, меньше — виднее обои. */
+  --noctalia-glass: color-mix(in srgb, var(--base) 55%, transparent);
+
+  /* Шаблон noctalia заливает это сплошным --base; у Zen тут прозрачно. */
   --zen-themed-toolbar-bg: transparent !important;
   --toolbar-bgcolor: transparent !important;
   --toolbox-bgcolor-inactive: transparent !important;
   --lwt-sidebar-background-color: transparent !important;
+
+  /* Видимый фокус для навигации Tab/F6 — цветом акцента. */
+  --focus-outline-color: var(--primary) !important;
 }
 
+/* Цвет обоих слоёв фона; -old = текущему, поэтому смена воркспейса не
+ * мигает чужим градиентом. Зерно Zen остаётся.
+ * Именно id, не класс: шаблон пишет #zen-browser-background, и селектор
+ * по классу проигрывает ему по специфичности даже будучи ниже. */
+#zen-browser-background,
+#zen-toolbar-background {
+  --zen-main-browser-background: var(--noctalia-glass) !important;
+  --zen-main-browser-background-old: var(--noctalia-glass) !important;
+  --zen-main-browser-background-toolbar: var(--noctalia-glass) !important;
+  --zen-main-browser-background-toolbar-old: var(--noctalia-glass) !important;
+}
+
+/* Подложка выплывающего compact-сайдбара у Zen сплошная (#131313 под
+ * стеклом), иначе сквозь вкладки читается сайт. Та же схема, цвет noctalia. */
+.zen-toolbar-background {
+  background: var(--base) !important;
+}
+
+/* Сплошные заливки шаблона поверх слоёв фона. Сайдбар целиком —
+ * #navigator-toolbox, область вкладок — #zen-tabbox-wrapper. */
 #navigator-toolbox,
 #zen-tabbox-wrapper,
-#zen-sidebar-splitter,
-#zen-workspaces-button,
-#zen-appcontent-navbar-container,
 #TabsToolbar,
-hbox#titlebar {
+hbox#titlebar,
+#zen-appcontent-navbar-container,
+#zen-sidebar-splitter {
   background: transparent !important;
 }
 
-/* Подкраска стекла — одна на всё окно, чтобы сайдбар читался на любых обоях.
- * Процент — прозрачность: больше — плотнее и читаемее, меньше — виднее обои. */
-#zen-main-app-wrapper {
-  background: color-mix(in srgb, var(--base) 55%, transparent) !important;
+/* Номер вкладки под Alt+1…8 / Alt+9 — атрибут ставит zen/chrome.js
+ * (CSS-счётчик не годится: вкладки чужих воркспейсов тоже в раскладке). */
+.tab-content[data-zen-n]::before {
+  content: attr(data-zen-n);
+  /* Ширина ноль в сумме: номер уходит в левый отступ вкладки, иконки
+   * с номером и без стоят ровно. */
+  width: 8px;
+  margin-inline: -12px 4px;
+  text-align: end;
+  font: 600 0.75em monospace;
+  color: var(--secondary);
+  opacity: 0.7;
 }
