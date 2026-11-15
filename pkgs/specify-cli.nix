@@ -5,7 +5,9 @@
 , typer
 , click
 , rich
-, platformdirs
+, mcp
+, pydantic
+, lark
 , readchar
 , pyyaml
 , packaging
@@ -17,19 +19,19 @@
 # В nixpkgs его нет, пакуем из sdist на PyPI.
 buildPythonApplication rec {
   pname = "specify-cli";
-  version = "0.16.4";
+  version = "1.4.0";
   pyproject = true;
 
   src = fetchPypi {
     # Имя sdist на PyPI — с подчёркиванием, в отличие от pname пакета.
     pname = "specify_cli";
     inherit version;
-    hash = "sha256-G3EYEyhp3OjZEWMibMgJAGJTvxzDuBrNm+a/y0EXheQ=";
+    hash = "sha256-2eRDG5eUQUKUuTza+tB5+Mm5VVpQsHJqD+hTOk9wEW0=";
   };
 
   build-system = [ hatchling ];
   dependencies = [
-    typer click rich platformdirs readchar pyyaml packaging pathspec json5
+    typer click rich readchar pyyaml packaging pathspec json5 mcp pydantic lark
   ];
 
   pythonImportsCheck = [ "specify_cli" ];

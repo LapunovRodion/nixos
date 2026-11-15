@@ -80,11 +80,11 @@
     # rea — реверс-инжиниринг агентами. Две части: MCP-сервер (npm rea-agents,
     # запускается через npx) и скилл reverse-engineer-anything. Скилл — отсюда,
     # симлинком из home.nix; сервер зарегистрирован в ~/.claude.json командой
-    #   claude mcp add --scope user rea -- npx -y rea-agents@6.7.0 mcp
+    #   claude mcp add --scope user rea -- npx -y rea-agents@6.9.0 mcp
     # Пин на тег релиза, чтобы скилл совпадал с версией сервера. Обновление:
     # сменить тег здесь и версию в `claude mcp add` (remove + add) одновременно.
     rea = {
-      url = "github:morluto/rea/rea-agents-6.7.0";
+      url = "github:morluto/rea/rea-agents-6.9.0";
       flake = false;
     };
 
@@ -118,7 +118,7 @@
     # обновить vendorHash, и сборка падает на hash mismatch go-modules.
     # Обновление: сменить тег → nix flake update tuios → rebuild.
     tuios = {
-      url = "github:Gaurav-Gosain/tuios/v0.9.1";
+      url = "github:Gaurav-Gosain/tuios/v0.13.1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

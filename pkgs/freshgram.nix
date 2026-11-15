@@ -6,11 +6,11 @@
 # FHS-окружение appimageTools подкладывает эти библиотеки само.
 let
   pname = "freshgram";
-  version = "7.5.0";
+  version = "7.6.0";
 
   src = fetchurl {
     url = "https://github.com/Snowy-Fluffy/freshGram/releases/download/v${version}/freshGram.AppImage";
-    hash = "sha256-TlkSJzckzKOzwEZkciPevXO/ee3Ps1Tuaw6joi+lVOg=";
+    hash = "sha256-Dre39yM9wBIqDkLUiP/exL6Xxgk4haNQYTAFbB9wuz4=";
   };
 
   contents = appimageTools.extract { inherit pname version src; };
@@ -20,7 +20,7 @@ appimageTools.wrapType2 {
 
   extraInstallCommands = ''
     mv $out/bin/${pname} $out/bin/freshGram
-    install -Dm444 ${contents}/io.github.snowyfluffy.freshgram.desktop -t $out/share/applications
+    install -Dm444 ${contents}/*.desktop -t $out/share/applications
     cp -r ${contents}/usr/share/icons $out/share/
     # DBusActivatable требует dbus-сервис с путём /usr/bin — запускаем через Exec.
     sed -i '/^DBusActivatable=/d' $out/share/applications/*.desktop

@@ -224,7 +224,7 @@ in
       # создаёт рядом с ВЫХОДНЫМ html, а кэш проверки обновлений — в
       # ~/.cache/archify-skill. В свой каталог он не пишет ничего.
       #
-      # Для работы нужен node в PATH (см. nodejs_22 в common.nix):
+      # Для работы нужен node в PATH (см. nodejs в common.nix):
       # SKILL.md велит агенту звать `node bin/archify.mjs`.
       #
       # Рядом, в том же ~/.claude/skills, лежит graphify, поставленный

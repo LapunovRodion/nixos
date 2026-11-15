@@ -487,7 +487,7 @@ in
     # Нужен скиллу archify (см. home.nix): SKILL.md велит агенту звать
     # `node bin/archify.mjs`, а claude-code свой node наружу не отдаёт.
     # Зависимостей у скилла нет, поэтому голого интерпретатора хватает.
-    nodejs_22
+    nodejs                # текущая LTS из nixpkgs (24), без прибитой мажорной
     # графическое окружение
     kitty                # терминал (единственный; вместо alacritty/rio)
     xwayland-satellite   # X11-приложения
