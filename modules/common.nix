@@ -72,7 +72,7 @@ let
       }
 
       restart() {
-        # sudo, а не голый systemctl: агента polkit в сессии под niri нет,
+        # sudo, а не голый systemctl: агента polkit в сессии (Umbriel) нет,
         # и запрос прав упёрся бы в «Interactive authentication required».
         sudo systemctl restart "$unit"
         echo -n "перезапускаю"
@@ -226,7 +226,7 @@ let
   # Claude Desktop, целиком ходящий через hysteria (http-прокси на 3128).
   # Это Electron: сам бинарь запускается лаунчером по .desktop (Exec=claude-desktop,
   # резолвится через PATH), поэтому заворачиваем бинарь — обёртка подхватится сама.
-  # Chromium под niri (нет GNOME/KDE) берёт прокси из СТРОЧНЫХ http_proxy/https_proxy;
+  # Chromium без GNOME/KDE (Umbriel) берёт прокси из СТРОЧНЫХ http_proxy/https_proxy;
   # дочерние node/MCP-процессы («ноды») — из привычных HTTP_PROXY/HTTPS_PROXY.
   # Задаём оба регистра → через VPN идёт и приложение, и его ноды («полностью»).
   # `default` — единственный пакет флейка (официальный .deb, уже самодостаточный
@@ -502,8 +502,8 @@ in
     # Осторожно с -f: это --freeze (заморозить картинку), а НЕ fullscreen.
     # Полный экран без указания монитора — -F.
     #
-    # При запуске ругается «missing ext_image_copy_capture protocol»: этого
-    # протокола у niri нет, wl-mirror сам откатывается на screencopy-dmabuf
+    # Может ругаться «missing ext_image_copy_capture protocol»: если
+    # протокола у композитора нет, wl-mirror сам откатывается на screencopy-dmabuf
     # и работает. Сообщение безобидное.
     wl-mirror
     # сеть
@@ -531,13 +531,13 @@ in
     basalt      # то же хранилище Obsidian, но в терминале (TUI): `basalt`
 
     # ---- Перенос по чеклисту [[04 - План переноса на NixOS]] ----
-    # Терминал: kitty — объявлен выше в блоке «niri окружение» как единственный.
+    # Терминал: kitty — объявлен выше в блоке «графическое окружение» как единственный.
     # Буфер обмена: история — ВСТРОЕННАЯ в noctalia (`panel-toggle clipboard`),
     # поэтому cliphist/wl-clip-persist не нужны. wl-clipboard оставлен ради
     # wl-copy/wl-paste в CLI и пайплайнах.
     wl-clipboard
     # Скриншоты снимает noctalia (`screenshot-region` / `screenshot-fullscreen`).
-    # Эти пакеты закрывают то, чего нет ни у неё, ни у niri: аннотации и видео.
+    # Эти пакеты закрывают то, чего нет ни у неё, ни у Umbriel: аннотации и видео.
     grim                 # захват в файл из CLI (для скриптов/пайплайнов)
     slurp                # выбор области мышью → координаты, в связке с grim
     # satty (редактор снимка) — programs.satty в home/home.nix, вместе с конфигом
@@ -581,7 +581,7 @@ in
                     # ОДИН РАЗ до логина (или Server URL в настройках плагина).
     bitwarden-desktop  # GUI-клиент того же Vaultwarden (vault.home.coresim.win на docker)
     python3         # хуки и MCP-шим плагина lowcache/claude-companion (stdlib, без pip)
-    playerctl       # «что играет»: шим claude-companion + медиа-бинды niri
+    playerctl       # «что играет»: шим claude-companion + медиа-бинды Umbriel
     fzf             # file-search и nix-search; home-manager кладёт свой fzf
                     # только в профиль пользователя, а не в PATH сервиса noctalia
     glib            # gdbus — file-search
@@ -800,7 +800,7 @@ in
 
   # Remmina (см. systemPackages) при первом запуске кладёт себе в автозапуск
   # апплет (~/.config/autostart/remmina-applet.desktop, Exec=remmina -i), и
-  # niri, который поддерживает xdg-desktop-autostart, честно поднимает его
+  # сессия, которая поддерживает xdg-desktop-autostart, честно поднимает его
   # в трей при каждом входе. Нужен он там не был ни разу.
   #
   # Hidden=true по XDG-спеке означает «записи как будто нет» — сессия её
@@ -851,7 +851,7 @@ in
   # «Enable Feral GameMode» в System options.
   programs.gamemode.enable = true;
   # gamescope — микрокомпозитор Valve вокруг одной игры: своё разрешение,
-  # FSR-апскейл, ограничение FPS, изоляция от niri. Когда игра капризничает
+  # FSR-апскейл, ограничение FPS, изоляция от композитора. Когда игра капризничает
   # с полноэкранным режимом под Wayland:
   #   gamescope -W 1920 -H 1080 -f -- %command%
   programs.gamescope.enable = true;
