@@ -166,14 +166,24 @@
       ["Закрепить / открепить", "zen-toggle-pin-tab"],
       ["Дублировать", "zen-duplicate-tab"],
       ["Закрыть незакреплённые", "zen-close-all-unpinned-tabs"],
-      ["Glance → во вкладку", "zen-glance-expand"],
+      ["Закреплённую — на исходный URL", "zen-pinned-tab-reset-shortcut"],
+      ["Окно без синхронизации", "zen-new-unsynced-window"],
+    ]],
+    // Glance открывается мышью (zen.glance.activation-method = alt).
+    ["Glance", [
+      ["Открыть ссылку в Glance", null, "Alt+клик"],
+      ["Развернуть во вкладку", "zen-glance-expand"],
+      ["Закрыть", null, "Esc"],
     ]],
     ["Воркспейсы", [
       ["Воркспейс 1…5", "zen-workspace-switch-1", null, "…5"],
       ["Следующий", "zen-workspace-forward"],
       ["Предыдущий", "zen-workspace-backward"],
+      ["Создать", "zen-workspace-create"],
     ]],
+    // Вертикально/горизонтально/сеткой берут выделенные вкладки.
     ["Сплит", [
+      ["Выделить вкладки", null, "Ctrl+клик"],
       ["Пустой сплит", "zen-new-empty-split-view"],
       ["Вертикально", "zen-split-view-vertical"],
       ["Горизонтально", "zen-split-view-horizontal"],
@@ -183,12 +193,14 @@
     ["Вид и страница", [
       ["Compact-режим", "zen-compact-mode-toggle"],
       ["Показать сайдбар", "zen-compact-mode-show-sidebar"],
+      ["Сайдбар вкл/выкл", "zen-toggle-sidebar"],
       ["Библиотека", "zen-library-toggle"],
       ["Поиск", "key_search"],
       ["Найти на странице", "key_find"],
       ["Назад", "goBackKb"],
       ["Вперёд", "goForwardKb"],
       ["Копировать URL", "zen-copy-url"],
+      ["Копировать URL в Markdown", "zen-copy-url-markdown"],
     ]],
     // Tridactyl — только на страницах (не about:*), бинды по умолчанию,
     // свои — в home/tridactyl/tridactylrc.
