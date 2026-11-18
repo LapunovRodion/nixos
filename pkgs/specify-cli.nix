@@ -19,14 +19,14 @@
 # В nixpkgs его нет, пакуем из sdist на PyPI.
 buildPythonApplication rec {
   pname = "specify-cli";
-  version = "1.4.0";
+  version = "1.4.2";
   pyproject = true;
 
   src = fetchPypi {
     # Имя sdist на PyPI — с подчёркиванием, в отличие от pname пакета.
     pname = "specify_cli";
     inherit version;
-    hash = "sha256-2eRDG5eUQUKUuTza+tB5+Mm5VVpQsHJqD+hTOk9wEW0=";
+    hash = "sha256-71dk3TbpaSpMEcOzMmZ2na/5TZNWtuprvBLZsXRFjQw=";
   };
 
   build-system = [ hatchling ];

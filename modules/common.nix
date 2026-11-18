@@ -1,9 +1,13 @@
 { config, pkgs, lib, inputs, ... }:
 
 let
-  # specify-cli (GitHub Spec Kit) — нет в nixpkgs, пакуем из PyPI сами.
-  # См. pkgs/specify-cli.nix. Заменяет прежний `uv tool install`.
+  # specify-cli (GitHub Spec Kit) — пакуем из PyPI сами: в nixpkgs он есть
+  # как spec-kit, но сильно отстаёт (1.1.0 на 2026-11). См. pkgs/specify-cli.nix.
   specify-cli = pkgs.python3Packages.callPackage ../pkgs/specify-cli.nix { };
+
+  # plannotator — бинарь для плагина Claude Code, нет в nixpkgs.
+  # См. pkgs/plannotator.nix.
+  plannotator = pkgs.callPackage ../pkgs/plannotator.nix { };
 
   # Iosevka-сборка мимо nixpkgs — см. pkgs/lyth-mono.nix. Был основным
   # моноширинным, теперь запасной: терминал и вся моноширина уехали на
@@ -138,12 +142,6 @@ let
   # Именно http-прокси, а не socks5: он резолвит имена на стороне сервера,
   # поэтому не упирается в отсутствие IPv6 у VPN-сервера.
   #
-  # Заодно здесь глушится самообновление скилла archify (см. home.nix): его
-  # версия пришпилена flake.lock, а собственная проверка в лучшем случае
-  # бесполезна, в худшем — предложит агенту выполнить `npx skills add` поверх
-  # каталога в /nix/store, доступного только на чтение. Переменная нужна ровно
-  # внутри сессий claude, поэтому живёт в обёртке, а не в sessionVariables.
-  #
   # Ghidra для MCP-сервера REA: он наследует окружение claude. analyzeHeadless
   # из lib/ghidra берёт java из PATH (обёртка bin/ghidra его не даёт), поэтому
   # openjdk21 — тот же JDK, с которым собран пакет.
@@ -156,7 +154,6 @@ let
         --set HTTPS_PROXY "http://127.0.0.1:3128" \
         --set HTTP_PROXY  "http://127.0.0.1:3128" \
         --set NO_PROXY    "localhost,127.0.0.1,::1" \
-        --set ARCHIFY_UPDATE_CHECK_DISABLED "1" \
         --set GHIDRA_INSTALL_DIR "${pkgs.ghidra}/lib/ghidra" \
         --prefix PATH : "${pkgs.openjdk21}/bin"
     '';
@@ -484,10 +481,9 @@ in
     wget
     fd                    # быстрый find; его же берут telescope и yazi, если есть
     uv                    # python-тулчейн и раннер (uvx) для проектов
-    # Нужен скиллу archify (см. home.nix): SKILL.md велит агенту звать
-    # `node bin/archify.mjs`, а claude-code свой node наружу не отдаёт.
-    # Зависимостей у скилла нет, поэтому голого интерпретатора хватает.
-    nodejs                # текущая LTS из nixpkgs (24), без прибитой мажорной
+    # npx для MCP-сервера REA (см. flake.nix): claude-code свой node наружу
+    # не отдаёт.
+    nodejs               # текущая LTS из nixpkgs (24), без прибитой мажорной
     # графическое окружение
     kitty                # терминал (единственный; вместо alacritty/rio)
     xwayland-satellite   # X11-приложения
@@ -608,6 +604,12 @@ in
     # specify-cli — CLI Spec Kit (`specify init`/`/specify`/`/plan`/`/tasks`
     # в Claude Code), см. pkgs/specify-cli.nix
     specify-cli
+    # openspec — ещё один spec-driven CLI: `openspec init` в проекте кладёт
+    # слэш-команды для Claude Code. Сам в claude не ставится.
+    openspec
+    # plannotator — ревью планов/диффов в браузере; плагин-хуки к нему
+    # ставятся из claude (/plugin), см. pkgs/plannotator.nix
+    plannotator
 
     # ---- Связь с телефоном ----
     # Из тройки KDE Connect / scrcpy / LocalSend взят только LocalSend (ревизия
@@ -727,6 +729,9 @@ in
     # ncdu — TUI-обход каталогов по размеру, удаление клавишей `d`.
     #   Домашка: `ncdu ~`, вся система: `sudo ncdu / --exclude /nix`.
     ncdu
+    # disktree — GUI-treemap: пометить → просмотреть → удалить (в корзину).
+    #   `disktree` — домашка, `disktree --disk` — весь диск.
+    disktree
   ];
 
   # nix-index — «какой пакет даёт этот бинарь», плюс обработчик

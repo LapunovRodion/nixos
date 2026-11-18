@@ -62,21 +62,6 @@
       flake = false;
     };
 
-    # archify — скилл для Claude Code: описание системы (или код) → валидированная
-    # интерактивная HTML-диаграмма. Штатно ставится императивно, копией каталога
-    # в ~/.claude/skills (`npx skills add tt-a1i/archify -g`); вместо этого пин
-    # здесь, а симлинк кладёт home.nix.
-    #
-    # Не flake и не npm-пакет: runtime-зависимостей у скилла нет вовсе
-    # (ajv/parse5/saxes/simple-icons — только devDependencies, для генераторов и
-    # тестов), поэтому каталог прямо из store работает как есть, без node_modules.
-    #
-    # Обновление: nix flake update archify → rebuild.
-    archify = {
-      url = "github:tt-a1i/archify";
-      flake = false;
-    };
-
     # rea — реверс-инжиниринг агентами. Две части: MCP-сервер (npm rea-agents,
     # запускается через npx) и скилл reverse-engineer-anything. Скилл — отсюда,
     # симлинком из home.nix; сервер зарегистрирован в ~/.claude.json командой
@@ -112,13 +97,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # tuios из апстрима, а не из nixpkgs (там отстаёт на минорную версию,
+    # tuios из апстрима, а не из nixpkgs (nixos-unstable отстаёт на минорную
+    # версию: в master пакет обновляют сразу, но до канала он идёт днями,
     # а агентские фичи — Inbox, harness'ы — меняются от релиза к релизу).
     # Пин на релизный тег, а не main: на main (07a467c, 2026-09-28) апстрим забыл
     # обновить vendorHash, и сборка падает на hash mismatch go-modules.
     # Обновление: сменить тег → nix flake update tuios → rebuild.
     tuios = {
-      url = "github:Gaurav-Gosain/tuios/v0.13.1";
+      url = "github:Gaurav-Gosain/tuios/v0.13.3";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

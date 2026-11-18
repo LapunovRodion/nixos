@@ -210,30 +210,9 @@ in
       # Конфиг Tridactyl (расширение ставит обёртка Zen в modules/common.nix).
       ".config/tridactyl/tridactylrc".source = ./tridactyl/tridactylrc;
 
-      # =============================================================
-      # Скилл archify для Claude Code (вход archify, см. flake.nix).
-      #
-      # Источник — ПОДКАТАЛОГ archify/ репозитория, а не его корень: в
-      # корне лежат ещё сайт, бенчмарки и эксперименты, а скиллом
-      # является каталог, в котором лежит SKILL.md. Имя каталога
-      # назначения должно совпадать с полем name: из его frontmatter,
-      # иначе Claude Code скилл не подхватит.
-      #
-      # Каталог получается симлинком в /nix/store, то есть доступен
-      # только на чтение. Скилл это переживает: временные файлы он
-      # создаёт рядом с ВЫХОДНЫМ html, а кэш проверки обновлений — в
-      # ~/.cache/archify-skill. В свой каталог он не пишет ничего.
-      #
-      # Для работы нужен node в PATH (см. nodejs в common.nix):
-      # SKILL.md велит агенту звать `node bin/archify.mjs`.
-      #
-      # Рядом, в том же ~/.claude/skills, лежит graphify, поставленный
-      # руками. Он не мешает: сканируются все подкаталоги, а home-manager
-      # владеет только своим.
-      # =============================================================
-      ".claude/skills/archify".source = "${inputs.archify}/archify";
-
       # Скилл REA (вход rea, см. flake.nix). Сам MCP-сервер — в ~/.claude.json.
+      # Рядом, в том же ~/.claude/skills, лежит graphify, поставленный руками:
+      # сканируются все подкаталоги, а home-manager владеет только своим.
       ".claude/skills/reverse-engineer-anything".source =
         "${inputs.rea}/.agents/skills/reverse-engineer-anything";
 
@@ -522,7 +501,7 @@ in
     initLua = ''
       -- Рамка вокруг всех панелей. ROUNDED, чтобы совпадать со скруглениями
       -- бара noctalia и рамками fzf (--border=rounded).
-      require("full-border"):setup { type = ui.Border.ROUNDED }
+      require("full-border"):setup { set = "rounded" }
 
       -- Значки git-статуса. order = 1500 — правее размера файла.
       require("git"):setup { order = 1500 }
