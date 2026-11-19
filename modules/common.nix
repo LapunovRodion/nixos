@@ -110,17 +110,24 @@ let
   # повтора, чем бы тот ни кончился. Клиентский nix (входы флейка) получает
   # прокси переменными. Повтор — на ЛЮБОЙ провал: ошибка в конфиге просто
   # упадёт второй раз, это быстро.
+  # `ns --vpn` — сразу через hysteria. Нужен, когда напрямую не падает, а
+  # ползёт: Fastly бывает зажат до ~120 КБ/с на всё, и тогда ни таймаута,
+  # ни повтора не будет.
   nhSwitch = pkgs.writeShellApplication {
     name = "nh-switch";
     runtimeInputs = [ config.programs.nh.package ] ++ (with pkgs; [ curl coreutils ]);
     text = ''
-      nh os switch "$@" && exit 0
+      if [ "''${1:-}" = --vpn ]; then
+        shift
+      else
+        nh os switch "$@" && exit 0
+        echo "nh-switch: напрямую не вышло — повтор через hysteria (${proxyAddr})" >&2
+      fi
 
       if ! curl -sS -m 10 -o /dev/null -x "http://${proxyAddr}" https://cache.nixos.org/nix-cache-info; then
-        echo "nh-switch: напрямую не вышло, и через hysteria кэш недоступен (см. vpn)" >&2
+        echo "nh-switch: через hysteria кэш недоступен (см. vpn)" >&2
         exit 1
       fi
-      echo "nh-switch: напрямую не вышло — повтор через hysteria (${proxyAddr})" >&2
 
       dropin=/run/systemd/system/nix-daemon.service.d/hysteria-proxy.conf
       restart_daemon() { sudo systemctl daemon-reload && sudo systemctl restart nix-daemon; }
@@ -623,20 +630,21 @@ in
     android-tools
 
     # ---- Batch 3b: браузер (из стороннего flake) ----
-    # Zen — стабильная ветка (beta = релизы Zen). С 2026-07-28 стояла Twilight
-    # (ночные сборки); откат 2026-09-29: в Twilight 1.23t от 25.09 при запуске
-    # не инициализировался UIState синка — «not signed in», кнопка «Sync and
-    # Save Data» мертва, пространства между ноутом и десктопом не ходили.
-    # Переходить обратно на Twilight — только осознанно: сборки с 28.09 на
-    # Firefox 157, после их запуска стабильная (156) профиль уже не откроет.
-    # Профиль общий с Twilight (Vendor=Mozilla, Name=Zen у обеих),
-    # так что история, вкладки, user.js и тема из noctalia остаются на месте.
-    # Бинарь и .desktop называются zen-beta.
+    # Zen — Twilight (ночные сборки) ради Little Zen: маленькое окно для
+    # внешних ссылок, влито в dev 2026-11-15, в стабильной (1.24.2b) его нет.
+    # История: Twilight стояла с 2026-07-28, 2026-09-29 откат на beta — в
+    # 1.23t не инициализировался UIState синка («not signed in», пространства
+    # между машинами не ходили); 2026-11-18 снова Twilight (1.25t).
+    # Назад на beta — только когда beta догонит Firefox Twilight: профиль,
+    # открытый более новым Firefox, старая сборка уже не откроет.
+    # Профиль общий у обеих веток (Vendor=Mozilla, Name=Zen), так что
+    # история, вкладки, user.js и тема из noctalia остаются на месте.
+    # Бинарь и .desktop называются zen-twilight.
     #
     # Гибрид с NVIDIA (ноут): Zen видит только EGL от Mesa. Иначе его
     # видеодекодер (RDD) открывал /dev/nvidia0 и будил спящую dGPU, хоть
     # VA-API и прибит к iGPU (hosts/laptop) — замер 2026-10-15: dGPU не спала
-    # ~30% времени. Обратная сторона: `nvidia-offload zen-beta` не сработает.
+    # ~30% времени. Обратная сторона: `nvidia-offload zen-twilight` не сработает.
     #
     # Шпаргалка F1, номера вкладок и подсказки (home/zen/chrome.js) —
     # привилегированный JS через autoconfig (mozilla.cfg). У Zen из flake он
@@ -665,7 +673,7 @@ in
             "vimium-c@gdh1995.cn".installation_mode = "blocked";
           };
         });
-        zen = (inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.beta.override {
+        zen = (inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.twilight.override {
           nativeMessagingHosts = [ pkgs.tridactyl-native ];
           extraPrefsFiles = [ (pkgs.writeText "zen-chrome.cfg" ''
             Services.obs.addObserver(window => {
@@ -683,11 +691,11 @@ in
         }); in
       if config.hardware.nvidia.prime.offload.enable then
         pkgs.symlinkJoin {
-          name = "zen-beta-mesa-egl";
+          name = "zen-twilight-mesa-egl";
           paths = [ zen ];
           nativeBuildInputs = [ pkgs.makeWrapper ];
           postBuild = ''
-            wrapProgram $out/bin/zen-beta \
+            wrapProgram $out/bin/zen-twilight \
               --set __EGL_VENDOR_LIBRARY_FILENAMES /run/opengl-driver/share/glvnd/egl_vendor.d/50_mesa.json
           '';
         }

@@ -324,8 +324,10 @@ in
           # Поиск по всем вкладкам; дефолтный Ctrl+Shift+A занят дополнениями.
           key_searchTabs = { modifiers = "accel,alt"; key = "A"; };
           zen-duplicate-tab = { modifiers = "accel,alt"; key = "D"; };
-          # Дефолт Ctrl+Shift+* неудобен.
-          zen-new-empty-split-view = { modifiers = "accel,alt"; key = "N"; };
+          # Дефолт Ctrl+Shift+* неудобен. Ctrl+Alt+N — у Little Zen
+          # (zen-new-little-window, дефолт Twilight), Ctrl+Alt+S — у
+          # сайдбара compact mode, поэтому P.
+          zen-new-empty-split-view = { modifiers = "accel,alt"; key = "P"; };
         }));
     in ''
       zen="$HOME/.config/zen/${osConfig.local.zenProfileDir}"

@@ -136,6 +136,7 @@
         modules = [
           ./modules/options.nix
           ./modules/common.nix
+          ./codex
           ./hosts/${name}
           inputs.agenix.nixosModules.default
           inputs.claude-desktop.nixosModules.default

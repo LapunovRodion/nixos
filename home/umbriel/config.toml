@@ -66,7 +66,7 @@ enabled = true       # в духе Caelestia (в niri были выключен�
 # Zen — «матовое стекло» (см. home/zen/transparent.css). Optimized-блюр (по
 # умолчанию) размывает только обои — ровно как было в niri.
 [[window_rule]]
-match.app_id = "^zen-beta$"
+match.app_id = "^zen-twilight$"
 blur = true
 
 [[window_rule]]
@@ -100,7 +100,7 @@ blur_optimized = false
 
 "Mod+T" = { action = "spawn kitty", repeat = false }
 "Mod+D" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
-"Mod+B" = { action = "spawn zen-beta", repeat = false }
+"Mod+B" = { action = "spawn zen-twilight", repeat = false }
 "Mod+E" = { action = "spawn thunar", repeat = false }
 "Mod+Alt+E" = { action = "spawn kitty -e yazi", repeat = false }
 "Super+Alt+L" = { action = "spawn noctalia msg session lock", repeat = false }

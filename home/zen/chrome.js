@@ -168,6 +168,7 @@
       ["Закрыть незакреплённые", "zen-close-all-unpinned-tabs"],
       ["Закреплённую — на исходный URL", "zen-pinned-tab-reset-shortcut"],
       ["Окно без синхронизации", "zen-new-unsynced-window"],
+      ["Little Zen", "zen-new-little-window"],
     ]],
     // Glance открывается мышью (zen.glance.activation-method = alt).
     ["Glance", [

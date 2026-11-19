@@ -5,7 +5,7 @@
  * (~/.cache/noctalia/zen-browser/zen-userChrome.css) и перебивает его
  * той же специфичностью. Прозрачность окна включает user.js
  * (zen.widget.linux.transparency), размытие обоев — umbriel (window_rule
- * zen-beta в home/umbriel/config.toml).
+ * zen-twilight в home/umbriel/config.toml).
  *
  * Как Zen рисует фон сам (1.24): окно прозрачное, слои
  * #zen-browser-background и #zen-toolbar-background (compact-сайдбар)
