@@ -91,6 +91,7 @@ in
 {
   imports = [
     inputs.nixvim.homeModules.nixvim
+    ./pi
   ];
 
   home.stateVersion = "26.05";

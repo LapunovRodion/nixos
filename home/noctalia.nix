@@ -217,6 +217,11 @@ in
             output_path = "~/.claude/themes/noctalia.json";
           };
 
+          user.pi = {
+            input_path = "${./pi/theme.json.in}";
+            output_path = "~/.pi/agent/themes/noctalia.json";
+          };
+
           # Тема Tridactyl (vim-расширение в Zen). Подхватывается командой
           # `colours noctalia` из tridactylrc — на следующем старте Zen.
           user.tridactyl = {

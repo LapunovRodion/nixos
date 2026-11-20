@@ -166,6 +166,26 @@ let
     '';
   };
 
+  # Pi и запускаемые им команды наследуют настройки прокси Hysteria.
+  pi-coding-agent-vpn = pkgs.symlinkJoin {
+    name = "pi-coding-agent-vpn-${pkgs.pi-coding-agent.version}";
+    inherit (pkgs.pi-coding-agent) meta;
+    paths = [ pkgs.pi-coding-agent ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      wrapProgram "$out/bin/pi" \
+        --set http_proxy "http://${proxyAddr}" \
+        --set https_proxy "http://${proxyAddr}" \
+        --set all_proxy "http://${proxyAddr}" \
+        --set no_proxy "localhost,127.0.0.1,::1" \
+        --set HTTP_PROXY "http://${proxyAddr}" \
+        --set HTTPS_PROXY "http://${proxyAddr}" \
+        --set ALL_PROXY "http://${proxyAddr}" \
+        --set NO_PROXY "localhost,127.0.0.1,::1" \
+        --set NODE_USE_ENV_PROXY 1
+    '';
+  };
+
   # Запись экрана одной кнопкой: первый вызов — старт, повторный — стоп.
   # Пока идёт запись, висит уведомление с таймером (обновляется каждые 5 с),
   # чтобы не гадать, пишется сейчас или нет. Демон уведомлений — noctalia.
@@ -607,6 +627,7 @@ in
     qbittorrent       # торренты
 
     hermes-desktop    # GUI к Hermes Agent (Nous Research), из flake hermes-agent
+    pi-coding-agent-vpn # CLI `pi` через Hysteria, настройки в ~/.pi/agent
 
     # specify-cli — CLI Spec Kit (`specify init`/`/specify`/`/plan`/`/tasks`
     # в Claude Code), см. pkgs/specify-cli.nix
