@@ -3,6 +3,7 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 export default function (pi: ExtensionAPI) {
   pi.registerMcpServer("context7", {
     url: "https://mcp.context7.com/mcp",
+    exposure: "direct",
     description: "Current library and framework documentation",
   });
 

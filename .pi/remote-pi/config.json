@@ -1,0 +1,4 @@
+{
+  "agent_name": "nixos",
+  "auto_start_relay": false
+}

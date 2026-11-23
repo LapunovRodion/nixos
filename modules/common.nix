@@ -177,12 +177,20 @@ let
         --set http_proxy "http://${proxyAddr}" \
         --set https_proxy "http://${proxyAddr}" \
         --set all_proxy "http://${proxyAddr}" \
-        --set no_proxy "localhost,127.0.0.1,::1" \
+        --set no_proxy "localhost,127.0.0.1,::1,remote-pi.home.coresim.win" \
         --set HTTP_PROXY "http://${proxyAddr}" \
         --set HTTPS_PROXY "http://${proxyAddr}" \
         --set ALL_PROXY "http://${proxyAddr}" \
-        --set NO_PROXY "localhost,127.0.0.1,::1" \
+        --set NO_PROXY "localhost,127.0.0.1,::1,remote-pi.home.coresim.win" \
         --set NODE_USE_ENV_PROXY 1
+    '';
+  };
+
+  tuios-cli = pkgs.symlinkJoin {
+    name = "tuios-cli";
+    paths = [ inputs.tuios.packages.${pkgs.stdenv.hostPlatform.system}.default ];
+    postBuild = ''
+      rm "$out/bin/tuios-web"
     '';
   };
 
@@ -594,7 +602,7 @@ in
     # tuios — мультиплексор (был tmux, потом zellij): видит статус агентов
     #   (Claude Code и др.) в панелях, niri-подобный скролл. Из flake апстрима
     #   (см. flake.nix). Модуля home-manager нет — конфиг руками.
-    inputs.tuios.packages.${pkgs.stdenv.hostPlatform.system}.default
+    tuios-cli
 
     # ---- Зависимости плагинов noctalia (см. [[08 - Кастомизация (rice)]]) ----
     # Плагины ставятся из витрины noctalia (состояние — в ~/.local/state/noctalia),
@@ -803,6 +811,18 @@ in
     dataDir = "/home/artur";
     configDir = "/home/artur/.config/syncthing";
     openDefaultPorts = true;   # 22000/tcp+udp (обмен), 21027/udp (обнаружение)
+    overrideDevices = false;
+    overrideFolders = false;
+    settings.devices.docker = {
+      id = "QV3VN6J-R2KOTQW-N4FRVDA-ZJEABJI-63PKS36-6526LRN-HXOD3W6-NAMMQQB";
+      addresses = [ "tcp://100.103.48.32:22000" "dynamic" ];
+    };
+    settings.folders."pi-memory" = {
+      label = "Pi Memory";
+      path = "/home/artur/.pi/agent/memory";
+      devices = [ "docker" ];
+      fsWatcherEnabled = true;
+    };
   };
 
   # ---------------------------------------------------------------

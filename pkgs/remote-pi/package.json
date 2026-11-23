@@ -1,0 +1,8 @@
+{
+  "name": "nixos-remote-pi",
+  "version": "0.7.0",
+  "private": true,
+  "dependencies": {
+    "remote-pi": "0.7.0"
+  }
+}
