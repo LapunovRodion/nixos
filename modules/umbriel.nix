@@ -1,16 +1,13 @@
-{ config, pkgs, inputs, ... }:
+{ config, pkgs, ... }:
 
 # =============================================================
 # Рабочий стол «Umbriel + noctalia» — системная часть.
-# Пользовательская (конфиги umbriel, весь noctalia.nix, X-сервер для
-# Steam) — home/umbriel.nix, подключается отсюда же, внизу.
+# Пользовательские конфиги и X-сервер Steam описаны в home/umbriel.nix.
 #
-# Включается строкой imports в modules/common.nix.
+# Включается строкой imports в modules/default.nix.
 # =============================================================
 
 {
-  imports = [ inputs.noctalia.nixosModules.default ];
-
   # ---------------------------------------------------------------
   # Композитор: Umbriel
   # ---------------------------------------------------------------
@@ -21,7 +18,10 @@
   # Его umbriel-portals.conf знает только umbriel и gtk, а Secret берётся
   # из gnome-keyring (пароли Zen, Telegram, git-credential и т.п.).
   xdg.portal.config.umbriel = {
-    default = [ "umbriel" "gtk" ];
+    default = [
+      "umbriel"
+      "gtk"
+    ];
     "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
   };
 
@@ -40,7 +40,7 @@
   # ---------------------------------------------------------------
   programs.noctalia = {
     enable = true;
-    recommendedServices.enable = true;  # NetworkManager, Bluetooth, UPower, power-profiles-daemon
+    recommendedServices.enable = true; # NetworkManager, Bluetooth, UPower, power-profiles-daemon
   };
 
   # Steam (и игры из него) — на X-сервере xwayland-satellite :7, а не на
@@ -50,5 +50,4 @@
   # Побочно: steam-run тоже получает DISPLAY=:7.
   programs.steam.package = pkgs.steam.override { extraEnv.DISPLAY = ":7"; };
 
-  home-manager.users.artur.imports = [ ../home/umbriel.nix ];
 }

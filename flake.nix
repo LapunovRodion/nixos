@@ -9,9 +9,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # noctalia v5 — без follows на nixpkgs, иначе ломается бинарный кэш cachix.
-    noctalia.url = "github:noctalia-dev/noctalia/cachix";
-
     # Плагины noctalia. Витрина внутри шелла ставит их императивно в
     # ~/.local/state/noctalia/plugins — на новой машине это пришлось бы
     # повторять руками. Вместо этого репозитории пиннятся здесь и
@@ -36,30 +33,6 @@
     agenix = {
       url = "github:ryantm/agenix";
       inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # Официальные плагины yazi. Это обычный репозиторий-монорепо, не flake
-    # (отсюда flake = false) — из него берутся подкаталоги *.yazi, см. home.nix.
-    yazi-plugins = {
-      url = "github:yazi-rs/plugins";
-      flake = false;
-    };
-
-    # Сторонние плагины yazi — каждый отдельным репозиторием, main.lua в корне,
-    # поэтому в plugins подставляется сам input, без подкаталога.
-    #
-    # ouch — превью содержимого архивов и упаковка. Требует бинарь ouch в PATH
-    # (добавлен в systemPackages).
-    ouch-yazi = {
-      url = "github:ndtoan96/ouch.yazi";
-      flake = false;
-    };
-
-    # starship — то же приглашение, что и в fish, в шапке yazi.
-    # Берёт уже существующий ~/.config/starship.toml, отдельной настройки нет.
-    starship-yazi = {
-      url = "github:Rolv-Apneseth/starship.yazi";
-      flake = false;
     };
 
     # rea — реверс-инжиниринг агентами. Две части: MCP-сервер (npm rea-agents,
@@ -97,22 +70,70 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # tuios из апстрима, а не из nixpkgs (nixos-unstable отстаёт на минорную
-    # версию: в master пакет обновляют сразу, но до канала он идёт днями,
-    # а агентские фичи — Inbox, harness'ы — меняются от релиза к релизу).
-    # Пин на релизный тег, а не main: на main (07a467c, 2026-09-28) апстрим забыл
-    # обновить vendorHash, и сборка падает на hash mismatch go-modules.
-    # Обновление: сменить тег → nix flake update tuios → rebuild.
-    tuios = {
-      url = "github:Gaurav-Gosain/tuios/v0.13.3";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     # Hermes Agent (Nous Research) — отсюда только официальный Hermes Desktop
     # (packages.desktop), сам агент живёт на сервере docker. Без follows на
     # nixpkgs: питоновское окружение собрано uv2nix под свой пин nixpkgs.
     # Обновление: nix flake update hermes-agent → rebuild.
     hermes-agent.url = "github:NousResearch/hermes-agent";
+
+    # Готовые Linux-артефакты. Хэши записывает nix flake lock.
+    freshgram = {
+      url = "file+https://github.com/Snowy-Fluffy/freshGram/releases/download/v7.6.0/freshGram.AppImage";
+      flake = false;
+    };
+    lyth-mono = {
+      url = "file+https://github.com/why-trv/LythMono/releases/download/v0.10.0/LythMonoTermNerdFont.zip";
+      flake = false;
+    };
+    tridactyl = {
+      url = "file+https://addons.mozilla.org/firefox/downloads/file/5014416/tridactyl_vim-1.25.1.xpi";
+      flake = false;
+    };
+
+    # Готовая сборка DevTools MCP включает Chromium DevTools frontend.
+    chrome-devtools-mcp-src = {
+      url = "tarball+https://registry.npmjs.org/chrome-devtools-mcp/-/chrome-devtools-mcp-1.13.0.tgz";
+      flake = false;
+    };
+
+    qmd.url = "github:tobi/qmd";
+    superpowers = {
+      url = "github:obra/superpowers";
+      flake = false;
+    };
+    pi-packages = {
+      url = "github:gotgenes/pi-packages";
+      flake = false;
+    };
+    pi-context-mode = {
+      url = "git+https://github.com/mksglu/context-mode.git";
+      flake = false;
+    };
+    pi-memory = {
+      url = "github:jayzeng/pi-memory";
+      flake = false;
+    };
+    pi-pretty = {
+      url = "github:heyhuynhgiabuu/pi-pretty";
+      flake = false;
+    };
+    pi-web-access = {
+      url = "github:nicobailon/pi-web-access";
+      flake = false;
+    };
+    billion-context = {
+      url = "github:ranxianglei/billion-context";
+      flake = false;
+    };
+
+    llm-agents = {
+      url = "github:numtide/llm-agents.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    pi-nix = {
+      url = "github:bovf/pi-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     # nix-index-database — готовая база nix-index, пересобирается апстримом
     # раз в неделю. Без неё nix-index требовал ручного `nix-index` (несколько
@@ -125,44 +146,26 @@
     };
   };
 
-  outputs = { self, nixpkgs, home-manager, ... }@inputs:
+  outputs =
+    { nixpkgs, ... }@inputs:
     let
-      # Один сборщик хоста на все машины. Отличия — целиком в
-      # ./hosts/<имя>, включая hardware-configuration.nix и значения
-      # опций local.* (объявлены в ./modules/options.nix).
-      mkHost = name: nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        specialArgs = { inherit inputs; };
-        modules = [
-          ./modules/options.nix
-          ./modules/common.nix
-          ./codex
-          ./hosts/${name}
-          inputs.agenix.nixosModules.default
-          inputs.claude-desktop.nixosModules.default
-          inputs.nix-index-database.nixosModules.nix-index
-          home-manager.nixosModules.home-manager
-          {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.extraSpecialArgs = { inherit inputs; };
-            # Когда HM забирает под себя файл, который до этого лежал в ~/.config
-            # обычным файлом, активация падает: «existing file is in the way».
-            # С этим ключом HM сам отодвигает его в <имя>.hm-bak и идёт дальше.
-            # Понадобилось при переносе конфига niri в git.
-            home-manager.backupFileExtension = "hm-bak";
-            home-manager.users.artur = import ./home/home.nix;
-          }
-        ];
-      };
+      system = "x86_64-linux";
+      mkHost =
+        hostModule:
+        nixpkgs.lib.nixosSystem {
+          inherit system;
+          specialArgs = { inherit inputs; };
+          modules = [
+            ./modules
+            hostModule
+          ];
+        };
     in
     {
-      # Сборка: sudo nixos-rebuild switch --flake ~/nixos#laptop (или #desktop).
-      # Имя обязательно указывать явно — атрибута под именем хоста «nixos»
-      # больше нет, а имена машин теперь laptop/desktop.
+      formatter.${system} = nixpkgs.legacyPackages.${system}.nixfmt;
       nixosConfigurations = {
-        laptop = mkHost "laptop";
-        desktop = mkHost "desktop";
+        laptop = mkHost ./hosts/laptop;
+        desktop = mkHost ./hosts/desktop;
       };
     };
 }

@@ -9,7 +9,10 @@
 {
   # dev.nix подключён только здесь: контейнеры нужны на рабочей машине,
   # на desktop им делать нечего. Выключается флагом local.dev.* ниже.
-  imports = [ ./hardware-configuration.nix ../../modules/dev.nix ];
+  imports = [
+    ./hardware-configuration.nix
+    ../../modules/dev.nix
+  ];
 
   networking.hostName = "laptop";
 
@@ -47,15 +50,15 @@
   services.xserver.videoDrivers = [ "nvidia" ];
   hardware.nvidia = {
     modesetting.enable = true;
-    open = true;                        # открытый модуль ядра — ок для RTX 40xx (Ada)
+    open = true; # открытый модуль ядра — ок для RTX 40xx (Ada)
     nvidiaSettings = true;
     package = config.boot.kernelPackages.nvidiaPackages.stable;
-    powerManagement.enable = true;      # корректные suspend/resume + runtime-PM dGPU
+    powerManagement.enable = true; # корректные suspend/resume + runtime-PM dGPU
     prime = {
       offload.enable = true;
-      offload.enableOffloadCmd = true;  # обёртка `nvidia-offload <app>`
-      amdgpuBusId = "PCI:101:0:0";      # AMD iGPU  (0000:65:00.0)
-      nvidiaBusId = "PCI:1:0:0";        # NVIDIA    (0000:01:00.0)
+      offload.enableOffloadCmd = true; # обёртка `nvidia-offload <app>`
+      amdgpuBusId = "PCI:101:0:0"; # AMD iGPU  (0000:65:00.0)
+      nvidiaBusId = "PCI:1:0:0"; # NVIDIA    (0000:01:00.0)
     };
   };
 
@@ -84,12 +87,14 @@
 
   # ---- Чем эта машина отличается (см. modules/options.nix) ----
   local = {
-    flakeAttr = "laptop";
     primaryOutput = "eDP-1";
     outputs = [ "eDP-1" ];
     # Панель 2880x1800 при scale 1.75. Все координаты виджетов —
     # в ЛОГИЧЕСКИХ пикселях, поэтому здесь размер после деления.
-    screen = { width = 1645; height = 1029; };
+    screen = {
+      width = 1645;
+      height = 1029;
+    };
     # На этой плотности заводской размер великоват. Значения разные:
     # уведомления читаются с расстояния, OSD мелькает под рукой.
     notificationScale = 0.95;

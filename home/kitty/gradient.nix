@@ -10,6 +10,12 @@
 pkgs:
 pkgs.writeShellApplication {
   name = "kitty-gradient";
-  runtimeInputs = with pkgs; [ imagemagick coreutils findutils procps gawk ];
+  runtimeInputs = with pkgs; [
+    imagemagick
+    coreutils
+    findutils
+    procps
+    gawk
+  ];
   text = builtins.readFile ./gradient.sh;
 }

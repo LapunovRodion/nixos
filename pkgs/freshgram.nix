@@ -1,4 +1,8 @@
-{ lib, appimageTools, fetchurl }:
+{
+  lib,
+  appimageTools,
+  src,
+}:
 
 # freshGram — форк Telegram Desktop (materialgram-вид + фичи AyuGram).
 # В nixpkgs его нет. Бинарник собран как официальный tdesktop: почти всё
@@ -6,12 +10,7 @@
 # FHS-окружение appimageTools подкладывает эти библиотеки само.
 let
   pname = "freshgram";
-  version = "7.6.0";
-
-  src = fetchurl {
-    url = "https://github.com/Snowy-Fluffy/freshGram/releases/download/v${version}/freshGram.AppImage";
-    hash = "sha256-Dre39yM9wBIqDkLUiP/exL6Xxgk4haNQYTAFbB9wuz4=";
-  };
+  version = "release";
 
   contents = appimageTools.extract { inherit pname version src; };
 in

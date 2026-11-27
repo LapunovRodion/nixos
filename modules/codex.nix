@@ -1,16 +1,16 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
 let
-  proxy = "http://127.0.0.1:3128";
+  proxy = "http://${config.local.proxyAddress}";
   proxyFlags = ''
     --set https_proxy "${proxy}" \
     --set http_proxy "${proxy}" \
     --set all_proxy "${proxy}" \
-    --set no_proxy "localhost,127.0.0.1,::1" \
+    --set no_proxy "${config.local.proxyBypass}" \
     --set HTTPS_PROXY "${proxy}" \
     --set HTTP_PROXY "${proxy}" \
     --set ALL_PROXY "${proxy}" \
-    --set NO_PROXY "localhost,127.0.0.1,::1"
+    --set NO_PROXY "${config.local.proxyBypass}"
   '';
 
   codex-cli = pkgs.symlinkJoin {
@@ -23,16 +23,9 @@ let
     '';
   };
 
-  # Nix-упаковка официального Linux .deb от OpenAI.
-  desktopSource = builtins.fetchGit {
-    url = "https://git.thomasave.be/thomasave/nix-codex.git";
-    rev = "9f92df7f8f2c2b18f2b1e066a18ae023b676fb6c";
-  };
-  desktopBase = pkgs.callPackage (desktopSource + "/package.nix") { };
-
   codex-app = pkgs.symlinkJoin {
     name = "codex-app-vpn";
-    paths = [ desktopBase ];
+    paths = [ pkgs.chatgpt ];
     nativeBuildInputs = [ pkgs.makeWrapper ];
     postBuild = ''
       wrapProgram "$out/bin/chatgpt" \
@@ -52,5 +45,8 @@ let
   };
 in
 {
-  environment.systemPackages = [ codex-cli codex-app ];
+  environment.systemPackages = [
+    codex-cli
+    codex-app
+  ];
 }

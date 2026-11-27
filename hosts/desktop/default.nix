@@ -33,7 +33,10 @@
   fileSystems."/home/artur/ssd2" = {
     device = "/dev/disk/by-uuid/4f4782d2-079a-44a6-a45c-a5e9b3890d66";
     fsType = "btrfs";
-    options = [ "compress=zstd" "nofail" ];
+    options = [
+      "compress=zstd"
+      "nofail"
+    ];
   };
   # Корень свежей btrfs принадлежит root, а у btrfs нет mount-опции uid= —
   # владельца корня отдаём artur'у после монтирования (не рекурсивно).
@@ -41,7 +44,10 @@
   systemd.services.ssd2-owner = {
     wantedBy = [ "multi-user.target" ];
     unitConfig.RequiresMountsFor = "/home/artur/ssd2";
-    serviceConfig = { Type = "oneshot"; RemainAfterExit = true; };
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+    };
     script = "${pkgs.coreutils}/bin/chown artur:users /home/artur/ssd2";
   };
 
@@ -68,7 +74,6 @@
 
   # ---- Чем эта машина отличается (см. modules/options.nix) ----
   local = {
-    flakeAttr = "desktop";
     # Сняты с живой машины (тогда — `niri msg outputs`). Единственный DisplayPort
     # определился как DP-2, DP-1 не существует — на угаданном имени виджеты
     # рабочего стола не появлялись нигде, потому что вешать их было не на что.
@@ -79,9 +84,16 @@
     # Порядок слева направо: Acer, Dell, Samsung.
     # 2026-08-13: кабели Acer/Samsung физически переткнуты между портами
     # видеокарты, имена HDMI-A-1/HDMI-A-2 поменялись местами (см. ./umbriel.toml).
-    outputs = [ "HDMI-A-1" "DP-2" "HDMI-A-2" ];
+    outputs = [
+      "HDMI-A-1"
+      "DP-2"
+      "HDMI-A-2"
+    ];
     # 1920x1080 при scale 1 → логический размер равен физическому.
-    screen = { width = 1920; height = 1080; };
+    screen = {
+      width = 1920;
+      height = 1080;
+    };
     # Обычная плотность — уведомления и OSD заводского размера.
     notificationScale = 1.0;
     osdScale = 1.0;

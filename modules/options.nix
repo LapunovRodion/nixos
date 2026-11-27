@@ -7,8 +7,7 @@
 # в основном home-модуль noctalia. Причина: home-manager подключён как
 # модуль NixOS, поэтому каждый home-модуль получает аргумент osConfig —
 # полный конфиг системы. Значит достаточно объявить опцию один раз
-# здесь, а в hosts/<имя>/default.nix задать значение; в home.nix и
-# noctalia.nix оно читается как osConfig.local.<опция>, без всякого
+# здесь, а в hosts/<имя>/default.nix задать значение; в Home Manager оно читается как osConfig.local.<опция>, без всякого
 # протаскивания через extraSpecialArgs.
 #
 # Правило простое: если значение зависит от железа (имена выходов,
@@ -17,13 +16,16 @@
 
 {
   options.local = {
-    flakeAttr = lib.mkOption {
+    proxyAddress = lib.mkOption {
       type = lib.types.str;
-      description = ''
-        Имя хоста во флейке: nixos-rebuild switch --flake .#<flakeAttr>.
-        Нужно там, где команду ребилда надо собрать строкой — например
-        в кнопке Update плагина nix-monitor.
-      '';
+      default = "127.0.0.1:3128";
+      description = "Адрес HTTP-прокси Hysteria.";
+    };
+
+    proxyBypass = lib.mkOption {
+      type = lib.types.str;
+      default = "localhost,127.0.0.1,::1";
+      description = "Адреса, исключённые из прокси.";
     };
 
     primaryOutput = lib.mkOption {
@@ -37,7 +39,11 @@
 
     outputs = lib.mkOption {
       type = lib.types.listOf lib.types.str;
-      example = [ "DP-1" "DP-2" "HDMI-A-1" ];
+      example = [
+        "DP-1"
+        "DP-2"
+        "HDMI-A-1"
+      ];
       description = ''
         Все выходы машины. Виджеты локскрина раскладываются по каждому:
         форма ввода пароля должна быть на том мониторе, куда смотришь.

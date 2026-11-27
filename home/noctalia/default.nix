@@ -1,10 +1,22 @@
-{ config, osConfig, lib, pkgs, inputs, ... }:
+{
+  config,
+  osConfig,
+  lib,
+  pkgs,
+  inputs,
+  ...
+}:
 
 let
   # Машинозависимое — из опций local.* (объявлены в modules/options.nix,
   # заданы в hosts/<машина>/default.nix). osConfig — конфиг системы.
   inherit (osConfig.local)
-    primaryOutput outputs hasBattery flakeAttr notificationScale osdScale;
+    primaryOutput
+    outputs
+    hasBattery
+    notificationScale
+    osdScale
+    ;
   scr = osConfig.local.screen;
 
   # Координаты виджетов — в ЛОГИЧЕСКИХ пикселях, от центра виджета.
@@ -43,7 +55,7 @@ let
   );
 
   # post_hook шаблона kitty — см. kitty/gradient.nix.
-  kittyGradient = import ./kitty/gradient.nix pkgs;
+  kittyGradient = import ../kitty/gradient.nix pkgs;
 in
 
 # =============================================================
@@ -70,15 +82,18 @@ in
 # =============================================================
 
 {
+  home.file."Pictures/wallpaper".source = ../../wallpapers;
+
   programs.noctalia = {
     enable = true;
+    package = osConfig.programs.noctalia.package;
     systemd.enable = true; # автозапуск как user-сервис
 
     settings = {
 
       # ---- Оболочка ------------------------------------------------
       shell = {
-        # Rubik — шрифт Caelestia (ставится в modules/common.nix, fonts).
+        # Rubik — шрифт Caelestia (ставится в modules/desktop.nix, fonts).
         font_family = "Rubik";
         lang = "ru";
         app_icon_color = "primary";
@@ -164,7 +179,12 @@ in
           # обоев), и pkill -USR1 в его конце никогда не выполнялся:
           # открытые окна не перекрашивались. Держать оба нельзя — два
           # шаблона писали бы один и тот же themes/noctalia.conf.
-          builtin_ids = [ "btop" "gtk3" "gtk4" "qt" ];
+          builtin_ids = [
+            "btop"
+            "gtk3"
+            "gtk4"
+            "qt"
+          ];
           # telegram — под freshGram (форк Telegram Desktop, формат палитры тот же).
           # ОСОБЫЙ СЛУЧАЙ: у этого шаблона нет post_hook, он только кладёт файл
           # ~/.config/telegram-desktop/themes/noctalia.tdesktop-theme. Сам Telegram
@@ -173,7 +193,7 @@ in
           # Значит и при смене палитры (source = "wallpaper") импорт надо повторять.
           #
           # "neovim" УБРАН намеренно, и это не уборка, а необходимость. Тема
-          # редактора теперь статичная (см. home.nix, colorschemes.catppuccin),
+          # редактора теперь статичная (см. home/nixvim.nix, colorschemes.catppuccin),
           # то есть строки `pcall(require, 'matugen')` в init.lua больше нет.
           # А apply.sh этого шаблона, не найдя lazy.nvim, идёт во вторую ветку,
           # грепает init.lua ровно на эту строку и, не найдя её, дописывает
@@ -184,7 +204,12 @@ in
           # "obsidian" убран: Obsidian на Minimal (Rosé Pine), а шаблон на каждой
           # смене обоев переписывал snippets/noctalia.css и плодил sync-conflict
           # копии в Syncthing.
-          community_ids = [ "zen-browser" "lazygit" "yazi" "telegram" ];
+          community_ids = [
+            "zen-browser"
+            "lazygit"
+            "yazi"
+            "telegram"
+          ];
 
           # Umbriel — шаблон ВСТРОЕННЫЙ (из пакета noctalia), но подключён
           # как user: у builtin "umbriel" apply.sh дописывает include в
@@ -213,19 +238,19 @@ in
           # ~/.claude/settings.json (или /theme). Сам settings.json вне git —
           # Claude Code пишет в него сам, как noctalia в свой state.
           user.claude = {
-            input_path = "${./claude/theme.json.in}";
+            input_path = "${../claude/theme.json.in}";
             output_path = "~/.claude/themes/noctalia.json";
           };
 
           user.pi = {
-            input_path = "${./pi/theme.json.in}";
+            input_path = "${../pi/theme.json.in}";
             output_path = "~/.pi/agent/themes/noctalia.json";
           };
 
           # Тема Tridactyl (vim-расширение в Zen). Подхватывается командой
           # `colours noctalia` из tridactylrc — на следующем старте Zen.
           user.tridactyl = {
-            input_path = "${./tridactyl/theme.css.in}";
+            input_path = "${../zen/tridactyl-theme.css.in}";
             output_path = "~/.config/tridactyl/themes/noctalia.css";
           };
 
@@ -237,7 +262,7 @@ in
           # Читает он цвета из ТОЛЬКО ЧТО отрендеренного output_path —
           # маркерные строки в конце theme.conf.in кладутся ради него.
           user.kitty = {
-            input_path = "${./kitty/theme.conf.in}";
+            input_path = "${../kitty/theme.conf.in}";
             output_path = "~/.config/kitty/themes/noctalia.conf";
             post_hook = "${kittyGradient}/bin/kitty-gradient";
           };
@@ -249,7 +274,7 @@ in
         automation.enabled = true;
         # Папка, из которой шелл предлагает обои и крутит их автоматикой.
         # Сами картинки лежат в git (~/nixos/wallpapers) и раскладываются
-        # по этому пути через home.file — см. home.nix. Путь оставлен
+        # по этому пути через home.file — Путь оставлен
         # прежним, абсолютным: он же прописан в state, и подмена его на
         # store-путь протухала бы при каждой смене набора обоев.
         directory = "/home/artur/Pictures/wallpaper";
@@ -285,14 +310,33 @@ in
         capsule = false;
         contact_shadow = true; # тень на шве бара и выехавшей из него панели
         # Часы и раскладка — слева, сразу за лаунчером.
-        start = [ "launcher" "clock" "keyboard_layout" "workspaces" "umbriel-layout" ];
+        start = [
+          "launcher"
+          "clock"
+          "keyboard_layout"
+          "workspaces"
+          "umbriel-layout"
+        ];
         center = [ "active_window" ];
         # battery — только там, где батарея есть: на десктопе виджет
         # показывал бы пустоту.
         # Плагины (см. plugins.enabled): агенты, игровой режим, процессы, OCR.
-        end = [ "claude-cockpit" "gamer-mode" "procmon" "ocr" "tailscale" "tray" "network" "bluetooth" "volume" ]
-          ++ lib.optional hasBattery "battery"
-          ++ [ "control-center" "session" ];
+        end = [
+          "claude-cockpit"
+          "gamer-mode"
+          "procmon"
+          "ocr"
+          "tailscale"
+          "tray"
+          "network"
+          "bluetooth"
+          "volume"
+        ]
+        ++ lib.optional hasBattery "battery"
+        ++ [
+          "control-center"
+          "session"
+        ];
       };
 
       # Привязка имён виджетов бара к записям плагинов.
@@ -358,7 +402,7 @@ in
       # умеет только git-источники. Обновление плагинов теперь такое:
       #   nix flake update noctalia-community-plugins && rebuild
       plugins = {
-        auto_update = "none";  # none | official | all; обновляет git-источники, здесь их нет
+        auto_update = "none"; # none | official | all; обновляет git-источники, здесь их нет
         source = [
           {
             name = "official";
@@ -368,13 +412,13 @@ in
           {
             name = "community";
             kind = "path";
-            location = "${communityPlugins}";  # с правками, см. let выше
+            location = "${communityPlugins}"; # с правками, см. let выше
           }
         ];
 
         # Какие из доступных плагинов включены. Их внешние зависимости
         # (bw, python3, playerctl, fzf, gdbus, nix-search-tv) — в
-        # modules/common.nix; без них плагин молча мёртв.
+        # modules/desktop.nix; без них плагин молча мёртв.
         #
         # bongocat снят 2026-09-26 вместе с группой input: ради котика
         # любой процесс сессии мог читать сырые нажатия клавиатуры.
@@ -408,22 +452,22 @@ in
           # Таблица процессов в стиле bottom: сортировка, поиск, kill.
           "weinguyen/procmon"
           # Выделил область → распознанный текст в буфере (tesseract,
-          # языки — plugin_settings ниже, пакет — modules/common.nix).
+          # языки — plugin_settings ниже, пакет — modules/desktop.nix).
           "fel/ocr"
           # Tailscale: подключение, пиры, exit node, флаги — из бара. Права —
-          # оператор в modules/common.nix (services.tailscale.extraSetFlags).
+          # оператор в modules/networking.nix (services.tailscale.extraSetFlags).
           "davemhammer/tailscale"
 
           # ---- Лаунчер (Mod+D): префикс + запрос ----
           # Встроенное без префикса: приложения, калькулятор с единицами и
           # валютами (`100 usd to byn`, курсы тянет сам, в т.ч. НБРБ), эмодзи,
           # окна, сессия.
-          "noctalia/translator"        # /tr текст → en;  /tr ru hello → ru
-          "notfinaldev/web-search"     # /web запрос; попадает и в общий поиск
-          "knyrps/nix-search"          # /nix ripgrep — nixpkgs, опции NixOS и HM
-          "nightwatch75/file-search"   # /fs отчёт — файлы по мере набора
-          "weinguyen/shell-command"    # /sh htop — команда в терминале
-          "srounce/systemd"            # /svc hysteria — start/stop/restart юнитов
+          "noctalia/translator" # /tr текст → en;  /tr ru hello → ru
+          "notfinaldev/web-search" # /web запрос; попадает и в общий поиск
+          "knyrps/nix-search" # /nix ripgrep — nixpkgs, опции NixOS и HM
+          "nightwatch75/file-search" # /fs отчёт — файлы по мере набора
+          "weinguyen/shell-command" # /sh htop — команда в терминале
+          "srounce/systemd" # /svc hysteria — start/stop/restart юнитов
           # game-launcher сознательно НЕ включён: при первом запуске он
           # компилирует свой C-код через `cc` в каталог плагина — мимо nix,
           # а каталог плагина тут read-only.
@@ -433,8 +477,8 @@ in
       # Без flake_dir плагин умеет только поколения; с ним — ещё проверку
       # «конфиг ≠ запущенная система» и обновление инпутов.
       plugin_settings."mindnbytes/nix-status" = {
-        flake_dir = "/home/artur/nixos";
-        nixos_configuration = flakeAttr;
+        flake_dir = osConfig.programs.nh.flake;
+        nixos_configuration = osConfig.networking.hostName;
       };
 
       # Без них cockpit искал бы VS Code/Zed и сам выбирал терминал.
@@ -448,16 +492,8 @@ in
       plugin_settings."fel/ocr".languages = "eng+rus";
 
       plugin_settings."avivbintangaringga/nix-monitor" = {
-        # Кнопка Update. Порядок намеренный: бамп lock → КОММИТ → rebuild,
-        # чтобы поколение всегда отвечало коммиту. Коммитится только
-        # flake.lock, прочие правки в дереве не затрагиваются.
-        # Имя хоста во флейке подставляется из local.flakeAttr: у машин
-        # разные цели сборки, а команда одна.
-        update_command =
-          "cd /home/artur/nixos"
-          + " && nix flake update"
-          + " && git commit -m 'flake.lock: bump (via nix-monitor)' -- flake.lock"
-          + " && sudo nixos-rebuild switch --flake .#${flakeAttr}";
+        # Кнопка обновляет lock. Сборка и применение выполняются отдельно.
+        update_command = "${pkgs.nix}/bin/nix flake update --flake ${lib.escapeShellArg osConfig.programs.nh.flake}";
       };
 
       # ---- Уведомления и OSD ---------------------------------------
@@ -475,11 +511,27 @@ in
 
       # ---- Бездействие ---------------------------------------------
       idle = {
-        behavior_order = [ "lock" "screen-off" "lock-and-suspend" ];
+        behavior_order = [
+          "lock"
+          "screen-off"
+          "lock-and-suspend"
+        ];
         behavior = {
-          lock = { enabled = true; action = "lock"; timeout = 600.0; };
-          screen-off = { enabled = true; action = "screen_off"; timeout = 660.0; };
-          lock-and-suspend = { enabled = false; action = "lock_and_suspend"; timeout = 900.0; };
+          lock = {
+            enabled = true;
+            action = "lock";
+            timeout = 600.0;
+          };
+          screen-off = {
+            enabled = true;
+            action = "screen_off";
+            timeout = 660.0;
+          };
+          lock-and-suspend = {
+            enabled = false;
+            action = "lock_and_suspend";
+            timeout = 900.0;
+          };
         };
       };
 
@@ -509,16 +561,23 @@ in
         widget_order = [
           "desktop-widget-0000000000000004"
           "desktop-weather"
-        ] ++ lib.optional (!hasBattery) "desktop-widget-0000000000000003";
-        grid = { visible = true; cell_size = 16; major_interval = 4; };
+        ]
+        ++ lib.optional (!hasBattery) "desktop-widget-0000000000000003";
+        grid = {
+          visible = true;
+          cell_size = 16;
+          major_interval = 4;
+        };
         widget = {
           # часы: только время, по центру своей коробки, цветом primary,
           # шрифт — общий шелла (Rubik)
           desktop-widget-0000000000000004 = {
             type = "clock";
             output = primaryOutput;
-            cx = 216.0; cy = 148.0;
-            box_width = 304.0; box_height = 144.0;
+            cx = 216.0;
+            cy = 148.0;
+            box_width = 304.0;
+            box_height = 144.0;
             rotation = 0.0;
             settings = {
               clock_style = "digital";
@@ -532,8 +591,10 @@ in
           desktop-weather = {
             type = "weather";
             output = primaryOutput;
-            cx = 247.0; cy = 316.0;
-            box_width = 416.0; box_height = 208.0;
+            cx = 247.0;
+            cy = 316.0;
+            box_width = 416.0;
+            box_height = 208.0;
             rotation = 0.0;
             settings = {
               show_forecast = true;
@@ -547,10 +608,15 @@ in
           desktop-widget-0000000000000003 = {
             type = "audio_visualizer";
             output = primaryOutput;
-            cx = centerX; cy = fromBottom 108.0;
-            box_width = 0.0; box_height = 0.0;
+            cx = centerX;
+            cy = fromBottom 108.0;
+            box_width = 0.0;
+            box_height = 0.0;
             rotation = 0.0;
-            settings = { bands = 32; show_when_idle = true; };
+            settings = {
+              bands = 32;
+              show_when_idle = true;
+            };
           };
         };
       };
@@ -569,11 +635,13 @@ in
           loginBox = out: {
             type = "login_box";
             output = out;
-            cx = centerX; cy = fromBottom 119.0;
+            cx = centerX;
+            cy = fromBottom 119.0;
             # Размер коробки — заводской для v5: в неё теперь помещаются
             # медиа, погода и кнопки сессии, старые 400x70 были от формы
             # с одним полем ввода.
-            box_width = 720.0; box_height = 196.0;
+            box_width = 720.0;
+            box_height = 196.0;
             # Разрешение, под которое посчитаны координаты: по нему noctalia
             # пересчитывает раскладку, если экран окажется другим.
             placement_width = scr.width * 1.0;
@@ -607,7 +675,11 @@ in
           enabled = false;
           schema_version = 2;
           widget_order = map (out: "lockscreen-login-box@${out}") outputs;
-          grid = { visible = true; cell_size = 16; major_interval = 4; };
+          grid = {
+            visible = true;
+            cell_size = 16;
+            major_interval = 4;
+          };
           widget = lib.listToAttrs (
             map (out: lib.nameValuePair "lockscreen-login-box@${out}" (loginBox out)) outputs
           );
@@ -628,10 +700,10 @@ in
   # симлинк ~/Pictures/wallpaper на новый путь в /nix/store — запущенная
   # noctalia об этом не узнаёт. Путь к обоям в юните меняет его хеш,
   # и home-manager перезапускает шелл, когда набор обоев изменился.
-  systemd.user.services.noctalia.Unit.X-Restart-Triggers = [ "${../wallpapers}" ];
+  systemd.user.services.noctalia.Unit.X-Restart-Triggers = [ "${../../wallpapers}" ];
 
   # Гибрид с NVIDIA (ноут): шелл видит только EGL от Mesa, как и Zen
-  # (modules/common.nix). Иначе он держал /dev/nvidia* открытыми, и dGPU
+  # (modules/desktop.nix). Иначе он держал /dev/nvidia* открытыми, и dGPU
   # не засыпала. Проверено 2026-10-15: с переменной рендер на 780M, ни
   # одного дескриптора nvidia у процесса.
   systemd.user.services.noctalia.Service.Environment =

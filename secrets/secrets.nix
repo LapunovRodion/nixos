@@ -29,7 +29,10 @@ let
   # заводским "nixos", а networking.hostName = "desktop" приехал позже.
   desktop = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPHiXnkJ52owpYEsNxknI9gFLKRQBMm3bv6FZWO0Yq7t root@nixos";
 
-  hosts = [ laptop desktop ];
+  hosts = [
+    laptop
+    desktop
+  ];
 in
 {
   # Конфиг hysteria-клиента: адрес сервера, пароль, obfs-ключ.
