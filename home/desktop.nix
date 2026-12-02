@@ -34,35 +34,9 @@
     source = osConfig.local.wayvncConfig;
   };
 
-  # =============================================================
-  # Thunar (сам пакет, плагины и утилиты — modules/desktop.nix)
-  # =============================================================
-  # Действия ПКМ: бэкап флешки, образ, ISO, медиа, root, хэши…
-  xdg.configFile."Thunar/uca.xml".source = ./thunar/uca.xml;
-  # Настройки пишутся через xfconf-query при активации: правки из
-  # «Параметров» живут до следующего ребилда, потом откатываются к этим.
-  xfconf.settings = {
-    thunar = {
-      misc-folders-first = true;
-      misc-thumbnail-mode = "THUNAR_THUMBNAIL_MODE_ALWAYS"; # превью и на флешках/сети
-      misc-middle-click-in-tab = true;
-      misc-open-new-window-as-tab = true;
-      misc-full-path-in-tab-title = true;
-      misc-date-style = "THUNAR_DATE_STYLE_YYYYMMDD";
-      misc-file-size-binary = true;
-      misc-show-delete-action = true; # «Удалить» мимо корзины в ПКМ
-      misc-directory-specific-settings = true; # вид/сортировка запоминаются для каждой папки
-    };
-    thunar-volman = {
-      "automount-drives/enabled" = true;
-      "automount-media/enabled" = true;
-      "autobrowse/enabled" = true; # вставил флешку — открылось окно
-    };
-  };
-
   # GTK3-тема adw-gtk3 читает @define-color из ~/.config/gtk-3.0/noctalia.css
-  # (его пишет noctalia, gtk.css с @import тоже её) — так Thunar, file-roller
-  # и прочий GTK3 перекрашиваются вместе со схемой. Задаётся только gtk3:
+  # (его пишет noctalia, gtk.css с @import тоже её) — так GTK3-приложения
+  # перекрашиваются вместе со схемой. Задаётся только gtk3:
   # gtk.theme протёк бы в gtk4.theme, а тот перезаписывает gtk-4.0/gtk.css
   # своим @import и ломает цвета noctalia для libadwaita.
   gtk = {

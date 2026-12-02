@@ -381,6 +381,24 @@
         "type": "github"
       }
     },
+    "luciole": {
+      "inputs": {
+        "nixpkgs": "nixpkgs_2"
+      },
+      "locked": {
+        "lastModified": 1796218510,
+        "narHash": "sha256-NGgqToSBZ9vRBlRGcQITfMALwqWniKdZkLqUHTq56Hg=",
+        "owner": "noctalia-dev",
+        "repo": "luciole",
+        "rev": "7aa7f6f7c816be31763de58947b253ba578d895b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "repo": "luciole",
+        "type": "github"
+      }
+    },
     "lyth-mono": {
       "flake": false,
       "locked": {
@@ -447,6 +465,19 @@
     },
     "nixpkgs_2": {
       "locked": {
+        "lastModified": 1795761588,
+        "narHash": "sha256-ezVcMHqgm9JpcUJTp2LqhdBJ52vlvU2Xkl9SobPzJFk=",
+        "rev": "78cc855faf4382e44b781c23bf9f456b924ef0e2",
+        "type": "tarball",
+        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1131287.78cc855faf43/nixexprs.tar.zst"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst"
+      }
+    },
+    "nixpkgs_3": {
+      "locked": {
         "lastModified": 1794537146,
         "narHash": "sha256-Wpz/7x/YWnDIBu7yj6ixe8j6fIMsidd9Y+o1PqPF3iM=",
         "owner": "NixOS",
@@ -461,7 +492,7 @@
         "type": "github"
       }
     },
-    "nixpkgs_3": {
+    "nixpkgs_4": {
       "locked": {
         "lastModified": 1769188852,
         "narHash": "sha256-aBAGyMum27K7cP5OR7BMioJOF3icquJMZDDgk6ZEg1A=",
@@ -531,6 +562,22 @@
         "type": "github"
       }
     },
+    "pi-btw": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1793732251,
+        "narHash": "sha256-9jRpvNJEshd+p9+KDVzoPPtnVTvca71qFKd8fvF1DbI=",
+        "owner": "dbachelder",
+        "repo": "pi-btw",
+        "rev": "374465f0a2bd3df502c4f981405e61567d92046b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "dbachelder",
+        "repo": "pi-btw",
+        "type": "github"
+      }
+    },
     "pi-context-mode": {
       "flake": false,
       "locked": {
@@ -545,6 +592,22 @@
       "original": {
         "type": "git",
         "url": "https://github.com/mksglu/context-mode.git"
+      }
+    },
+    "pi-file-diff": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1789675414,
+        "narHash": "sha256-C1mchExb4kFYsHUXEu4e500lRGuioPJtBVHI88N1SZE=",
+        "owner": "wrc093",
+        "repo": "pi-file-diff",
+        "rev": "966542ecfdc811c906eb76959f6e19f97bc7d0bb",
+        "type": "github"
+      },
+      "original": {
+        "owner": "wrc093",
+        "repo": "pi-file-diff",
+        "type": "github"
       }
     },
     "pi-memory": {
@@ -585,6 +648,23 @@
         "type": "github"
       }
     },
+    "pi-open-tui": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795158395,
+        "narHash": "sha256-SvIPolCkjPKpkaPvCGP4lf8lMgQW9vY5arCe2l+APLQ=",
+        "owner": "OldSuns",
+        "repo": "pi-open-tui",
+        "rev": "55a32b1ab8fcf494213e64e8601edc2cef177b02",
+        "type": "github"
+      },
+      "original": {
+        "owner": "OldSuns",
+        "repo": "pi-open-tui",
+        "rev": "55a32b1ab8fcf494213e64e8601edc2cef177b02",
+        "type": "github"
+      }
+    },
     "pi-packages": {
       "flake": false,
       "locked": {
@@ -614,6 +694,22 @@
       "original": {
         "owner": "heyhuynhgiabuu",
         "repo": "pi-pretty",
+        "type": "github"
+      }
+    },
+    "pi-pretty-task": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796210107,
+        "narHash": "sha256-YgfV4ijGJpk75D3J3V2RwKoGuRYtpUDsMOojfEUx0zA=",
+        "owner": "mystery4f",
+        "repo": "pi-pretty-task",
+        "rev": "7db6f49902dbefd03e5ea60b3053717cdfc19299",
+        "type": "github"
+      },
+      "original": {
+        "owner": "mystery4f",
+        "repo": "pi-pretty-task",
         "type": "github"
       }
     },
@@ -709,7 +805,7 @@
     "qmd": {
       "inputs": {
         "flake-utils": "flake-utils",
-        "nixpkgs": "nixpkgs_3"
+        "nixpkgs": "nixpkgs_4"
       },
       "locked": {
         "lastModified": 1795210444,
@@ -752,23 +848,45 @@
         "hermes-agent": "hermes-agent",
         "home-manager": "home-manager_2",
         "llm-agents": "llm-agents",
+        "luciole": "luciole",
         "lyth-mono": "lyth-mono",
         "nix-index-database": "nix-index-database",
-        "nixpkgs": "nixpkgs_2",
+        "nixpkgs": "nixpkgs_3",
         "nixvim": "nixvim",
         "noctalia-community-plugins": "noctalia-community-plugins",
         "noctalia-official-plugins": "noctalia-official-plugins",
+        "pi-btw": "pi-btw",
         "pi-context-mode": "pi-context-mode",
+        "pi-file-diff": "pi-file-diff",
         "pi-memory": "pi-memory",
         "pi-nix": "pi-nix",
+        "pi-open-tui": "pi-open-tui",
         "pi-packages": "pi-packages",
         "pi-pretty": "pi-pretty",
+        "pi-pretty-task": "pi-pretty-task",
         "pi-web-access": "pi-web-access",
         "qmd": "qmd",
         "rea": "rea",
+        "rpiv-mono": "rpiv-mono",
         "superpowers": "superpowers",
         "tridactyl": "tridactyl",
         "zen-browser": "zen-browser"
+      }
+    },
+    "rpiv-mono": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795707162,
+        "narHash": "sha256-hmPAfdiw4M1/c6rRFPJNLJ4KZFyY17ukXg3APDNrPrM=",
+        "owner": "juicesharp",
+        "repo": "rpiv-mono",
+        "rev": "7c669d0837cd08497dc34c53a7a17fdfa1a949ee",
+        "type": "github"
+      },
+      "original": {
+        "owner": "juicesharp",
+        "repo": "rpiv-mono",
+        "type": "github"
       }
     },
     "superpowers": {

@@ -105,6 +105,10 @@ export default function (pi: ExtensionAPI) {
       event.systemPromptOptions.promptGuidelines.push(
         "Discuss the request with the user. Read and research as needed. Use tool_search to find Playwright or Kitesurf tools for opening HTTP(S) URLs and inspecting pages. Do not interact with page controls, write project files, delegate work, or draft a plan.",
       );
+    } else {
+      event.systemPromptOptions.promptGuidelines.push(
+        "When your next step depends on a command that ends by itself, use pretty_task_bg_run with wait: true and without waitSeconds, then continue from its exit status and output. For an already running prerequisite, use pretty_task_bg_wait with timeoutSeconds: 600 and wait again if needed. Avoid polling logs unless you need to diagnose a problem or the user requests progress.",
+      );
     }
   });
 

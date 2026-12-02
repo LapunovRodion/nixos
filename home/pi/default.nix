@@ -32,6 +32,27 @@ let
     ];
     dontNpmBuild = true;
   };
+  piOpenTui = pkgs.callPackage ../../pkgs/pi-extension.nix {
+    src = inputs.pi-open-tui.outPath;
+    files = [
+      "extensions"
+      "LICENSE"
+    ];
+    dontNpmBuild = true;
+  };
+  piFileDiff = pkgs.callPackage ../../pkgs/pi-extension.nix {
+    src = inputs.pi-file-diff.outPath;
+    files = [
+      "src"
+      "LICENSE"
+    ];
+    dontNpmBuild = true;
+  };
+  rpivTodo = pkgs.runCommand "rpiv-todo" { } ''
+    mkdir -p "$out/node_modules/@juicesharp"
+    cp -r ${inputs.rpiv-mono}/packages/rpiv-todo/. "$out/"
+    ln -s ${inputs.rpiv-mono}/packages/rpiv-config "$out/node_modules/@juicesharp/rpiv-config"
+  '';
   piWebAccess = pkgs.callPackage ../../pkgs/pi-extension.nix {
     src = inputs.pi-web-access.outPath;
     files = [
@@ -86,9 +107,12 @@ let
         cp -r "${contextMode}/pi/skills/." "$out/skills/"
         cp -r "$project/.pi/prompts" "$out/prompts"
         ln -s ${superpowers}/skills/* "$out/skills/"
+        ln -s ${inputs.pi-pretty-task}/skills/* "$out/skills/"
+        ln -s ${inputs.pi-btw}/skills/* "$out/skills/"
       '';
 
   noctalia = config.programs.noctalia.package;
+  openTuiTheme = builtins.fromJSON (builtins.readFile ./theme.json.in);
   initialTheme =
     pkgs.runCommand "pi-noctalia-theme.json"
       {
@@ -119,48 +143,6 @@ in
   ];
 
   home.file = {
-    ".pi/agent/models.json".text = builtins.toJSON {
-      providers.abacus = {
-        baseUrl = "https://routellm.abacus.ai/v1";
-        api = "openai-completions";
-        apiKey = "$ABACUS_API_KEY";
-        models = [
-          { id = "route-llm"; }
-          {
-            id = "claude-opus-5-5";
-            contextWindow = 1000000;
-          }
-          {
-            id = "claude-sonnet-5-5";
-            contextWindow = 1000000;
-          }
-          {
-            id = "claude-sonnet-4-6";
-            contextWindow = 1000000;
-          }
-          {
-            id = "gpt-6.2-astra";
-            contextWindow = 1000000;
-          }
-          {
-            id = "gpt-6.2-sol";
-            contextWindow = 1000000;
-          }
-          {
-            id = "gpt-5.3-codex";
-            contextWindow = 400000;
-          }
-          {
-            id = "gemini-3.1-pro-preview";
-            contextWindow = 1000000;
-          }
-          {
-            id = "gemini-3.8-flash";
-            contextWindow = 1000000;
-          }
-        ];
-      };
-    };
     ".pi/agent/extensions/superpowers".source = superpowers;
     ".pi/agent/extensions/plannotator".source = piExtensions.plannotator-pi-extension;
     ".pi/agent/extensions/remote-pi.ts".text = ''
@@ -175,8 +157,37 @@ in
     ".pi/agent/extensions/modes.ts".source = ./modes.ts;
     ".pi/agent/extensions/pi-subagents".source = "${inputs.pi-packages}/packages/pi-subagents";
     ".pi/agent/extensions/pi-pretty".source = piPretty;
+    ".pi/agent/extensions/pi-open-tui".source = piOpenTui;
+    ".pi/agent/extensions/message-style.ts".text = ''
+      export default function (pi) {
+        pi.registerMarkdownTransformer((markdown, { messageType }) => {
+          if (!markdown.trim()) return markdown;
+          if (messageType === "assistant") return "### Pi\n\n" + markdown;
+          const quoted = markdown.split("\n").map(line => "> " + line).join("\n");
+          return "> **Ты**\n>\n" + quoted;
+        }, { messageTypes: ["user", "assistant"] });
+      }
+    '';
+    ".pi/agent/extensions/pi-btw".source = inputs.pi-btw;
+    ".pi/agent/extensions/pi-file-diff".source = piFileDiff;
+    ".pi/agent/extensions/pi-pretty-task".source = inputs.pi-pretty-task;
+    ".pi/agent/extensions/rpiv-todo".source = rpivTodo;
     ".pi/agent/extensions/pi-memory".source = inputs.pi-memory;
     ".pi/agent/extensions/pi-web-access".source = piWebAccess;
+    ".pi/agent/extensions/compact-tools.ts".text = ''
+      export default async function (pi) {
+        const { createCompactRenderers } = await import("${piOpenTui}/extensions/open-tui/tool-view.ts");
+        const { resolveGlyphs } = await import("${piOpenTui}/extensions/open-tui/icons.ts");
+        const glyphs = () => resolveGlyphs("auto");
+        pi.registerToolRenderer((name, next) => {
+          const renderer = next();
+          const extensionTool = name.startsWith("ctx_") || name.startsWith("pretty_task_");
+          return extensionTool || name === "tool_search"
+            ? createCompactRenderers(name, renderer, glyphs, undefined, extensionTool)
+            : renderer;
+        });
+      }
+    '';
     ".pi/agent/extensions/context-mode.ts".text = ''
       export default async function (pi) {
         if (process.env.PI_CONTEXT_MODE === "0") return;
@@ -209,13 +220,36 @@ in
     ".pi/agent/agents/scout.md".source = ./scout.md;
     ".pi/agent/agents/reviewer.md".source = ./reviewer.md;
     ".pi/agent/pi-pretty.json".text = builtins.toJSON {
-      disableTools = [
-        "bash"
-        "find"
-        "grep"
-      ];
       fff.enabled = false;
+      toolStyle = "claudecode";
     };
+    ".pi/agent/open-tui.json".text = builtins.toJSON {
+      toolView.mode = "native";
+    };
+    ".pi/agent/themes/open-tui-mocha.json".text = builtins.toJSON (openTuiTheme // {
+      name = "open-tui-mocha";
+      vars = {
+        primary = "#cba6f7";
+        secondary = "#b4befe";
+        tertiary = "#89b4fa";
+        text = "#cdd6f4";
+        muted = "#a6adc8";
+        outline = "#7f849c";
+        surface = "#0c0c0c";
+        panel = "#313244";
+        green = "#a6e3a1";
+        yellow = "#f9e2af";
+        red = "#f38ba8";
+      };
+      colors = openTuiTheme.colors // {
+        userMessageBg = "";
+        userMessageText = "secondary";
+        mdQuoteBorder = "secondary";
+        toolPendingBg = "";
+        toolSuccessBg = "";
+        toolErrorBg = "";
+      };
+    });
     ".pi/agent/web-search.json".text = builtins.toJSON {
       searchProvider = "exa";
       githubClone.enabled = false;
@@ -229,6 +263,24 @@ in
       recursive = true;
     };
   };
+
+  home.activation.piAppearance = lib.hm.dag.entryAfter [ "linkGeneration" ] (
+    lib.hm.generators.mkImpureConfigMerger {
+      inherit pkgs;
+      path = "${config.home.homeDirectory}/.pi/agent/settings.json";
+      staticSettings = "${pkgs.writeText "pi-appearance.json" (builtins.toJSON {
+        theme = "open-tui-mocha";
+        tuiMode = "fullscreen";
+        quietStartup = "header";
+      })}";
+      jqOperation = ''
+        if ($dynamic | type) == "object" then $dynamic + $static
+        else error("expected a Pi settings object") end
+      '';
+      format = "json";
+      empty = "{}";
+    }
+  );
 
   # Пока Noctalia не сгенерировала палитру текущих обоев, доступна стартовая.
   home.activation.piInitialTheme = lib.hm.dag.entryAfter [ "writeBoundary" ] ''

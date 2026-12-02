@@ -28,6 +28,8 @@
       flake = false;
     };
 
+    luciole.url = "github:noctalia-dev/luciole";
+
     # agenix — секреты в git в зашифрованном виде (age поверх ssh-ключей).
     # Расшифровка на этапе активации системы, ключом хоста.
     agenix = {
@@ -115,6 +117,27 @@
     };
     pi-pretty = {
       url = "github:heyhuynhgiabuu/pi-pretty";
+      flake = false;
+    };
+    pi-open-tui = {
+      # 0.4.7 supports the Pi 1.5.x extension API.
+      url = "github:OldSuns/pi-open-tui/55a32b1ab8fcf494213e64e8601edc2cef177b02";
+      flake = false;
+    };
+    pi-btw = {
+      url = "github:dbachelder/pi-btw";
+      flake = false;
+    };
+    pi-file-diff = {
+      url = "github:wrc093/pi-file-diff";
+      flake = false;
+    };
+    pi-pretty-task = {
+      url = "github:mystery4f/pi-pretty-task";
+      flake = false;
+    };
+    rpiv-mono = {
+      url = "github:juicesharp/rpiv-mono";
       flake = false;
     };
     pi-web-access = {
