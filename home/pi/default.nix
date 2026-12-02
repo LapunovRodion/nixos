@@ -20,6 +20,7 @@ let
   });
   inherit (pkgs.stdenv.hostPlatform) system;
   qmd = inputs.qmd.packages.${system}.default;
+  chartli = pkgs.callPackage ../../pkgs/chartli.nix { src = inputs.chartli.outPath; };
   chromeDevtools = pkgs.writeShellScriptBin "chrome-devtools-mcp" ''
     exec "${pkgs.nodejs}/bin/node" "${inputs.chrome-devtools-mcp-src}/out/Default/gen/src/bin/chrome-devtools-mcp.js" "$@"
   '';
@@ -109,6 +110,16 @@ let
         ln -s ${superpowers}/skills/* "$out/skills/"
         ln -s ${inputs.pi-pretty-task}/skills/* "$out/skills/"
         ln -s ${inputs.pi-btw}/skills/* "$out/skills/"
+        mkdir "$out/skills/chartli"
+        # CLI comes from home.packages; the skill should never install it itself.
+        awk '/^## Repository example assets$/ { exit }
+             /^## Install$/ { skip = 1 }
+             /^## What chartli can do$/ { skip = 0 }
+             !skip { gsub(/npx chartli/, "chartli"); sub(/Install and use chartli/, "Use chartli"); print }' \
+          ${inputs.chartli}/skills/chartli/SKILL.md > "$out/skills/chartli/SKILL.md"
+        grep -q '^name: chartli$' "$out/skills/chartli/SKILL.md"
+        grep -q '^## What chartli can do$' "$out/skills/chartli/SKILL.md"
+        if grep -q 'npx' "$out/skills/chartli/SKILL.md"; then exit 1; fi
       '';
 
   noctalia = config.programs.noctalia.package;
@@ -128,6 +139,7 @@ in
   home.sessionVariables.PI_MEMORY_EXIT_SUMMARY = "0";
 
   home.packages = [
+    chartli
     qmd
     chromeDevtools
     pkgs.playwright-mcp

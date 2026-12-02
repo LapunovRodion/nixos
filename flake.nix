@@ -99,6 +99,10 @@
     };
 
     qmd.url = "github:tobi/qmd";
+    chartli = {
+      url = "github:ahmadawais/chartli";
+      flake = false;
+    };
     superpowers = {
       url = "github:obra/superpowers";
       flake = false;

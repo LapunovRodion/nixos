@@ -99,6 +99,22 @@
         "type": "github"
       }
     },
+    "chartli": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1773270233,
+        "narHash": "sha256-tAQATcWV5VgAVcB09W3w99EyBAtKr7vUwauULsImE2w=",
+        "owner": "ahmadawais",
+        "repo": "chartli",
+        "rev": "3b39b97aeb564646437b2b7501b60541994d7575",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ahmadawais",
+        "repo": "chartli",
+        "type": "github"
+      }
+    },
     "chrome-devtools-mcp-src": {
       "flake": false,
       "locked": {
@@ -842,6 +858,7 @@
       "inputs": {
         "agenix": "agenix",
         "billion-context": "billion-context",
+        "chartli": "chartli",
         "chrome-devtools-mcp-src": "chrome-devtools-mcp-src",
         "claude-desktop": "claude-desktop",
         "freshgram": "freshgram",
