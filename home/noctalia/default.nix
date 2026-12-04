@@ -207,7 +207,6 @@ in
           community_ids = [
             "zen-browser"
             "lazygit"
-            "yazi"
             "telegram"
           ];
 
@@ -466,7 +465,7 @@ in
           "notfinaldev/web-search" # /web запрос; попадает и в общий поиск
           "knyrps/nix-search" # /nix ripgrep — nixpkgs, опции NixOS и HM
           "nightwatch75/file-search" # /fs отчёт — файлы по мере набора
-          "weinguyen/shell-command" # /sh htop — команда в терминале
+          "weinguyen/shell-command" # /sh — команда в терминале
           "srounce/systemd" # /svc hysteria — start/stop/restart юнитов
           # game-launcher сознательно НЕ включён: при первом запуске он
           # компилирует свой C-код через `cc` в каталог плагина — мимо nix,

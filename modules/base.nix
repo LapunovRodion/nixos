@@ -158,9 +158,6 @@
     # ncdu — TUI-обход каталогов по размеру, удаление клавишей `d`.
     #   Домашка: `ncdu ~`, вся система: `sudo ncdu / --exclude /nix`.
     ncdu
-    # disktree — GUI-treemap: пометить → просмотреть → удалить (в корзину).
-    #   `disktree` — домашка, `disktree --disk` — весь диск.
-    disktree
   ];
 
   # command-not-found в fish: набрал неизвестную команду — подсказал пакет.

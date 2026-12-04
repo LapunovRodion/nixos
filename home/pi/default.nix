@@ -54,6 +54,11 @@ let
     cp -r ${inputs.rpiv-mono}/packages/rpiv-todo/. "$out/"
     ln -s ${inputs.rpiv-mono}/packages/rpiv-config "$out/node_modules/@juicesharp/rpiv-config"
   '';
+  rpivAskUserQuestion = pkgs.runCommand "rpiv-ask-user-question" { } ''
+    mkdir -p "$out/node_modules/@juicesharp"
+    cp -r ${inputs.rpiv-mono}/packages/rpiv-ask-user-question/. "$out/"
+    ln -s ${inputs.rpiv-mono}/packages/rpiv-config "$out/node_modules/@juicesharp/rpiv-config"
+  '';
   piWebAccess = pkgs.callPackage ../../pkgs/pi-extension.nix {
     src = inputs.pi-web-access.outPath;
     files = [
@@ -184,6 +189,7 @@ in
     ".pi/agent/extensions/pi-file-diff".source = piFileDiff;
     ".pi/agent/extensions/pi-pretty-task".source = inputs.pi-pretty-task;
     ".pi/agent/extensions/rpiv-todo".source = rpivTodo;
+    ".pi/agent/extensions/rpiv-ask-user-question".source = rpivAskUserQuestion;
     ".pi/agent/extensions/pi-memory".source = inputs.pi-memory;
     ".pi/agent/extensions/pi-web-access".source = piWebAccess;
     ".pi/agent/extensions/compact-tools.ts".text = ''
