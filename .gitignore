@@ -1,3 +1,6 @@
 # nixos-rebuild build output (symlink into /nix/store — regenerated each build)
 result
 result-*
+
+# Local agent task logs and runtime state
+.pi/tasks/

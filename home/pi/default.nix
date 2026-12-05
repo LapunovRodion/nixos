@@ -109,9 +109,9 @@ let
         tuios integration install pi
 
         cp "$PI_CODING_AGENT_DIR/extensions/tuios-agent-state.ts" "$out/"
-        cp -r "$HOME/.agents/skills/tuios" "$project/.pi/skills/"* "$out/skills/"
+        # OpenSpec и TUIOS устанавливают скиллы в общий каталог агента.
+        cp -r "$HOME/.agents/skills/." "$out/skills/"
         cp -r "${contextMode}/pi/skills/." "$out/skills/"
-        cp -r "$project/.pi/prompts" "$out/prompts"
         ln -s ${superpowers}/skills/* "$out/skills/"
         ln -s ${inputs.pi-pretty-task}/skills/* "$out/skills/"
         ln -s ${inputs.pi-btw}/skills/* "$out/skills/"
@@ -274,10 +274,6 @@ in
     };
     ".pi/agent/skills" = {
       source = "${piResources}/skills";
-      recursive = true;
-    };
-    ".pi/agent/prompts" = {
-      source = "${piResources}/prompts";
       recursive = true;
     };
   };

@@ -107,6 +107,30 @@ in
   xdg.mime.defaultApplications."inode/directory" = "dev.noctalia.luciole.desktop";
 
   environment.systemPackages = with pkgs; [
+    firefoxpwa
+    (let
+      aquilum = appimageTools.wrapType2 rec {
+        pname = "aquilum";
+        version = "0.3.39";
+        src = fetchurl {
+          url = "https://github.com/Freaction/Aquilum/releases/download/v${version}/Aquilum_${version}_amd64.AppImage";
+          hash = "sha256-D6HYP3JXvqvj7Htk5VPqGIaD6yLEkuVC1KM178Yq6bA=";
+        };
+      };
+    in
+    symlinkJoin {
+      name = "aquilum-desktop";
+      paths = [
+        aquilum
+        (makeDesktopItem {
+          name = "aquilum";
+          desktopName = "Aquilum";
+          exec = "${aquilum}/bin/aquilum";
+          icon = "accessories-text-editor";
+          categories = [ "Office" ];
+        })
+      ];
+    })
     inputs.luciole.packages.${stdenv.hostPlatform.system}.default
     kitty # терминал (единственный; вместо alacritty/rio)
     xwayland-satellite # X11-приложения
@@ -231,6 +255,10 @@ in
         tridactyl = pkgs.runCommand "tridactyl-xpi" { } ''
           install -Dm444 ${inputs.tridactyl} "$out/tridactyl.xpi"
         '';
+        firefoxpwaExtension = pkgs.fetchurl {
+          url = "https://addons.mozilla.org/firefox/downloads/file/5103902/pwas_for_firefox-2.20.1.xpi";
+          hash = "sha256-zYYjtgmzO0yTMtZCqYRJY3vg33yjUxANc1/m7/7phUM=";
+        };
         policies = pkgs.writeText "zen-policies.json" (
           builtins.toJSON {
             policies.ExtensionSettings = {
@@ -240,12 +268,19 @@ in
                 install_url = "file://${tridactyl}/tridactyl.xpi";
               };
               "vimium-c@gdh1995.cn".installation_mode = "blocked";
+              "firefoxpwa@filips.si" = {
+                installation_mode = "normal_installed";
+                install_url = "file://${firefoxpwaExtension}";
+              };
             };
           }
         );
         zen =
           (inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.twilight.override {
-            nativeMessagingHosts = [ pkgs.tridactyl-native ];
+            nativeMessagingHosts = [
+              pkgs.tridactyl-native
+              pkgs.firefoxpwa
+            ];
             extraPrefsFiles = [
               (pkgs.writeText "zen-chrome.cfg" ''
                 Services.obs.addObserver(window => {
