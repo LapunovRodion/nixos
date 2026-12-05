@@ -1,4 +1,9 @@
-{ lib, osConfig, ... }:
+{
+  lib,
+  osConfig,
+  inputs,
+  ...
+}:
 
 {
   # --- fish: логин-шелл (системная сторона — в configuration.nix) ---
@@ -71,13 +76,21 @@
         setCursor = true;
         expansion = "nix shell nixpkgs#%";
       };
-      # Обновить инпуты флейка. Курсор — под имя инпута; оставить пустым
-      # значит обновить все. --flake нужен, потому что иначе команда
-      # смотрит в текущий каталог, а не в конфиг.
-      nfu = {
-        setCursor = true;
-        expansion = "nix flake update % --flake ${lib.escapeShellArg osConfig.programs.nh.flake}";
-      };
+      # Обновить все инпуты, кроме llama и её CUDA-зависимостей.
+      # Список берётся из inputs: новые входы попадут сюда после rebuild.
+      # --flake позволяет запускать команды из любого каталога.
+      nfu = "nix flake update ${
+        lib.escapeShellArgs (
+          builtins.attrNames (
+            builtins.removeAttrs inputs [
+              "self"
+              "llama-nixpkgs"
+            ]
+          )
+        )
+      } --flake ${lib.escapeShellArg osConfig.programs.nh.flake}";
+      # Обновить только llama; затем ns соберёт и применит новую версию.
+      nflu = "nix flake update llama-nixpkgs --flake ${lib.escapeShellArg osConfig.programs.nh.flake}";
     };
   };
 
