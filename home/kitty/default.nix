@@ -1,27 +1,9 @@
-{ lib, pkgs, ... }:
+{ pkgs, ... }:
 
-let
-  asciieye = pkgs.callPackage ./asciieye/package.nix { };
-  kittyShell = pkgs.writeShellApplication {
-    # kitty включает интеграцию fish по имени исполняемого файла shell.
-    # Обёртка не добавляется в PATH: только kitty запускает её по полному пути.
-    name = "fish";
-    text = ''
-      exec ${lib.getExe pkgs.bash} ${./asciieye/launcher.sh} ${lib.getExe asciieye} ${lib.getExe pkgs.fish} "$@"
-    '';
-  };
-in
 {
   # --- kitty ---
   programs.kitty = {
     enable = true;
-
-    # Только обычный запуск: kitty -e <команда> не использует этот shell.
-    settings.shell = lib.getExe kittyShell;
-    environment = {
-      KITTY_ASCIIEYE_THEME = "violet";
-      KITTY_ASCIIEYE_SCALE = "0.8";
-    };
 
     # Вариант Mono, и это не косметика: у сборок Nerd Fonts именно в нём
     # иконочные глифы ужаты до ОДИНАРНОЙ ширины ячейки. В обычном
