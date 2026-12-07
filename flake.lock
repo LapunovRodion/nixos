@@ -143,6 +143,26 @@
         "type": "github"
       }
     },
+    "clin-rs": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796020756,
+        "narHash": "sha256-WMbmw6AxTLHFFcokzE3vFgQvoH+CLzNeMfSZIIaZvXk=",
+        "owner": "reekta92",
+        "repo": "clin-rs",
+        "rev": "1fe504243bde1dc557f3be0930c6af3adda1d69a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "reekta92",
+        "repo": "clin-rs",
+        "type": "github"
+      }
+    },
     "cook": {
       "flake": false,
       "locked": {
@@ -907,14 +927,15 @@
         "chartli": "chartli",
         "chrome-devtools-mcp-src": "chrome-devtools-mcp-src",
         "claude-desktop": "claude-desktop",
+        "clin-rs": "clin-rs",
         "freshgram": "freshgram",
         "hermes-agent": "hermes-agent",
         "home-manager": "home-manager_2",
+        "llama-nixpkgs": "llama-nixpkgs",
         "llm-agents": "llm-agents",
         "luciole": "luciole",
         "lyth-mono": "lyth-mono",
         "nix-index-database": "nix-index-database",
-        "llama-nixpkgs": "llama-nixpkgs",
         "nixpkgs": "nixpkgs_3",
         "nixvim": "nixvim",
         "noctalia-community-plugins": "noctalia-community-plugins",

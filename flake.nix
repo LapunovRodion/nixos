@@ -32,6 +32,11 @@
 
     luciole.url = "github:noctalia-dev/luciole";
 
+    clin-rs = {
+      url = "github:reekta92/clin-rs";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # agenix — секреты в git в зашифрованном виде (age поверх ssh-ключей).
     # Расшифровка на этапе активации системы, ключом хоста.
     agenix = {

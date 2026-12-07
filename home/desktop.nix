@@ -1,4 +1,5 @@
 {
+  inputs,
   lib,
   osConfig,
   pkgs,
@@ -9,6 +10,7 @@
   home.packages = with pkgs; [
     remmina
     basalt
+    inputs.clin-rs.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
   # =============================================================
