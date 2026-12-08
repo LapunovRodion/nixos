@@ -23,15 +23,11 @@ let
   chromeDevtools = pkgs.writeShellScriptBin "chrome-devtools-mcp" ''
     exec "${pkgs.nodejs}/bin/node" "${inputs.chrome-devtools-mcp-src}/out/Default/gen/src/bin/chrome-devtools-mcp.js" "$@"
   '';
-  piPretty = pkgs.callPackage ../../pkgs/pi-extension.nix {
-    src = inputs.pi-pretty.outPath;
-    files = [
-      "src"
-      "CHANGELOG.md"
-      "LICENSE"
-    ];
-    dontNpmBuild = true;
-  };
+  piCompactTools = pkgs.runCommand "pi-compact-tools" { } ''
+    mkdir -p "$out"
+    cp ${./compact-tools.ts} "$out/index.ts"
+    cp ${./compact-tool-row.ts} "$out/compact-tool-row.ts"
+  '';
   piOpenTui = pkgs.callPackage ../../pkgs/pi-extension.nix {
     src = inputs.pi-open-tui.outPath;
     files = [
@@ -170,18 +166,8 @@ in
     ".pi/agent/extensions/nixos.ts".source = ./nixos.ts;
     ".pi/agent/extensions/modes.ts".source = ./modes.ts;
     ".pi/agent/extensions/pi-subagents".source = "${inputs.pi-packages}/packages/pi-subagents";
-    ".pi/agent/extensions/pi-pretty".source = piPretty;
+    ".pi/agent/extensions/00-compact-tools".source = piCompactTools;
     ".pi/agent/extensions/pi-open-tui".source = piOpenTui;
-    ".pi/agent/extensions/message-style.ts".text = ''
-      export default function (pi) {
-        pi.registerMarkdownTransformer((markdown, { messageType }) => {
-          if (!markdown.trim()) return markdown;
-          if (messageType === "assistant") return "### Pi\n\n" + markdown;
-          const quoted = markdown.split("\n").map(line => "> " + line).join("\n");
-          return "> **Ты**\n>\n" + quoted;
-        }, { messageTypes: ["user", "assistant"] });
-      }
-    '';
     ".pi/agent/extensions/pi-btw".source = inputs.pi-btw;
     ".pi/agent/extensions/pi-file-diff".source = piFileDiff;
     ".pi/agent/extensions/pi-pretty-task".source = inputs.pi-pretty-task;
@@ -189,20 +175,6 @@ in
     ".pi/agent/extensions/rpiv-ask-user-question".source = rpivAskUserQuestion;
     ".pi/agent/extensions/pi-memory".source = inputs.pi-memory;
     ".pi/agent/extensions/pi-web-access".source = piWebAccess;
-    ".pi/agent/extensions/compact-tools.ts".text = ''
-      export default async function (pi) {
-        const { createCompactRenderers } = await import("${piOpenTui}/extensions/open-tui/tool-view.ts");
-        const { resolveGlyphs } = await import("${piOpenTui}/extensions/open-tui/icons.ts");
-        const glyphs = () => resolveGlyphs("auto");
-        pi.registerToolRenderer((name, next) => {
-          const renderer = next();
-          const extensionTool = name.startsWith("ctx_") || name.startsWith("pretty_task_");
-          return extensionTool || name === "tool_search"
-            ? createCompactRenderers(name, renderer, glyphs, undefined, extensionTool)
-            : renderer;
-        });
-      }
-    '';
     ".pi/agent/extensions/context-mode.ts".text = ''
       export default async function (pi) {
         if (process.env.PI_CONTEXT_MODE === "0") return;
@@ -234,10 +206,6 @@ in
     '';
     ".pi/agent/agents/scout.md".source = ./scout.md;
     ".pi/agent/agents/reviewer.md".source = ./reviewer.md;
-    ".pi/agent/pi-pretty.json".text = builtins.toJSON {
-      fff.enabled = false;
-      toolStyle = "claudecode";
-    };
     ".pi/agent/open-tui.json".text = builtins.toJSON {
       toolView.mode = "native";
     };
@@ -257,8 +225,8 @@ in
         red = "#f38ba8";
       };
       colors = openTuiTheme.colors // {
-        userMessageBg = "";
-        userMessageText = "secondary";
+        userMessageBg = "#27283d";
+        userMessageText = "text";
         mdQuoteBorder = "secondary";
         toolPendingBg = "";
         toolSuccessBg = "";
