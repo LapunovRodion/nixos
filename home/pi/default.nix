@@ -243,6 +243,7 @@ in
     };
   };
 
+  # Внешний вид и обязательные пакеты; сохраняем пакеты, добавленные через pi install.
   home.activation.piAppearance = lib.hm.dag.entryAfter [ "linkGeneration" ] (
     lib.hm.generators.mkImpureConfigMerger {
       inherit pkgs;
@@ -251,9 +252,14 @@ in
         theme = "open-tui-mocha";
         tuiMode = "fullscreen";
         quietStartup = "header";
+        packages = [ "npm:@dietrichgebert/ponytail" ];
       })}";
       jqOperation = ''
-        if ($dynamic | type) == "object" then $dynamic + $static
+        if ($dynamic | type) == "object" then
+          ($dynamic + $static)
+          | .packages = reduce $static.packages[] as $package
+              ($dynamic.packages // [];
+               if index($package) == null then . + [$package] else . end)
         else error("expected a Pi settings object") end
       '';
       format = "json";
