@@ -69,6 +69,13 @@ enabled = true       # в духе Caelestia (в niri были выключен�
 match.app_id = "^zen-twilight$"
 blur = true
 
+# Little Zen — отдельное плавающее окно для внешних ссылок.
+[[window_rule]]
+match.app_id = "^zen-twilight$"
+match.title = "(^| — )Little Zen$"
+default_floating = true
+default_maximize = false
+
 [[window_rule]]
 match.title = "^(Picture-in-Picture|Picture in picture)$"
 default_floating = true

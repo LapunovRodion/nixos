@@ -91,6 +91,8 @@ in
   xdg.portal = {
     enable = true;
     extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+    # Пакет Luciole уже предоставляет luciole.portal и D-Bus-сервис.
+    config.common."org.freedesktop.impl.portal.FileChooser" = [ "luciole" ];
   };
 
   # Обязателен вместе с xdg.portal: document-portal монтирует
@@ -103,8 +105,15 @@ in
   services.gvfs.enable = true; # корзина, сеть (smb/sftp), телефоны по MTP, admin:// (root)
   programs.gdk-pixbuf.modulePackages = [ pkgs.webp-pixbuf-loader ];
 
-  # Luciole открывает каталоги; FileChooser портала не меняем.
-  xdg.mime.defaultApplications."inode/directory" = "dev.noctalia.luciole.desktop";
+  # Luciole — папки и выбор файлов; внешние веб-ссылки — Zen Twilight.
+  # Основной desktop-launcher передаёт ссылки напрямую в Little Zen (ниже).
+  xdg.mime.defaultApplications = {
+    "inode/directory" = "dev.noctalia.luciole.desktop";
+    "x-scheme-handler/http" = "zen-twilight.desktop";
+    "x-scheme-handler/https" = "zen-twilight.desktop";
+    "text/html" = "zen-twilight.desktop";
+    "application/xhtml+xml" = "zen-twilight.desktop";
+  };
 
   environment.systemPackages = with pkgs; [
     firefoxpwa
@@ -283,6 +292,7 @@ in
             ];
             extraPrefsFiles = [
               (pkgs.writeText "zen-chrome.cfg" ''
+                ${builtins.readFile ../home/zen/little-window.js}
                 Services.obs.addObserver(window => {
                   const { document } = window;
                   ${builtins.readFile ../home/zen/chrome.js}
@@ -296,6 +306,10 @@ in
                 for b in zen zen-bin; do cp --remove-destination "$(readlink -f $b)" $b; done
                 echo 'pref("general.config.sandbox_enabled", false);' >> defaults/pref/autoconfig.js
                 ln -sf ${policies} distribution/policies.json
+                # Только основной запуск по ссылке; действия New/Private Window не меняем.
+                substituteInPlace $out/share/applications/zen-twilight.desktop \
+                  --replace-fail 'Exec=zen-twilight --name zen-twilight %U' \
+                    'Exec=zen-twilight --name zen-twilight --little-window %U'
               '';
             });
       in

@@ -15,13 +15,14 @@
   # Модуль и пакет — из nixpkgs (бинарник из кеша), свой flake не нужен.
   # niri (был запасной сессией) убран 2026-10-08, конфиг — в git-истории.
   programs.umbriel.enable = true;
-  # Его umbriel-portals.conf знает только umbriel и gtk, а Secret берётся
-  # из gnome-keyring (пароли Zen, Telegram, git-credential и т.п.).
+  # Встроенный umbriel-portals.conf знает только umbriel и gtk.
+  # Выбор файлов — Luciole, Secret — gnome-keyring (пароли Zen и т.п.).
   xdg.portal.config.umbriel = {
     default = [
       "umbriel"
       "gtk"
     ];
+    "org.freedesktop.impl.portal.FileChooser" = [ "luciole" ];
     "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
   };
 
