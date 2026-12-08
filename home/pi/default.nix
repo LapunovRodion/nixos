@@ -253,6 +253,24 @@ in
         tuiMode = "fullscreen";
         quietStartup = "header";
         packages = [ "npm:@dietrichgebert/ponytail" ];
+        skills = map (name: "!${name}") [
+          "humanizer"
+          "remove-ai-writing-indicators"
+          "docs"
+          "docx"
+          "xlsx"
+          "pdf"
+          "pptx"
+          "google-workspace"
+          "canvas-design"
+          "web-artifacts-builder"
+          "artifact-emulator"
+          "import-memory"
+          "learn"
+          "morning"
+          "save-to-vault"
+          "skill-creator"
+        ];
       })}";
       jqOperation = ''
         if ($dynamic | type) == "object" then
