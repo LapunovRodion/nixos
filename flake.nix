@@ -110,10 +110,6 @@
       url = "github:ahmadawais/chartli";
       flake = false;
     };
-    superpowers = {
-      url = "github:obra/superpowers";
-      flake = false;
-    };
     pi-packages = {
       url = "github:gotgenes/pi-packages";
       flake = false;

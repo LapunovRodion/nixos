@@ -7,7 +7,6 @@
 }:
 
 let
-  inherit (inputs) superpowers;
   piExtensions = inputs.pi-nix.overlays.pi-packages pkgs pkgs;
   remotePi = piExtensions.remote-pi.overrideAttrs (old: {
     postInstall = (old.postInstall or "") + ''
@@ -112,7 +111,6 @@ let
         # OpenSpec и TUIOS устанавливают скиллы в общий каталог агента.
         cp -r "$HOME/.agents/skills/." "$out/skills/"
         cp -r "${contextMode}/pi/skills/." "$out/skills/"
-        ln -s ${superpowers}/skills/* "$out/skills/"
         ln -s ${inputs.pi-pretty-task}/skills/* "$out/skills/"
         ln -s ${inputs.pi-btw}/skills/* "$out/skills/"
         mkdir "$out/skills/chartli"
@@ -160,7 +158,6 @@ in
   ];
 
   home.file = {
-    ".pi/agent/extensions/superpowers".source = superpowers;
     ".pi/agent/extensions/plannotator".source = piExtensions.plannotator-pi-extension;
     ".pi/agent/extensions/remote-pi.ts".text = ''
       export default async function (pi) {
