@@ -55,12 +55,6 @@
       flake = false;
     };
 
-    # nixvim — neovim, целиком описанный на nix (декларативно, в git).
-    nixvim = {
-      url = "github:nix-community/nixvim";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     # zen-browser — нет в nixpkgs, ставится своим flake.
     zen-browser = {
       url = "github:0xc000022070/zen-browser-flake";

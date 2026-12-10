@@ -193,15 +193,8 @@ in
           # через Настройки → Чаты → ⋮ → Создать тему → Импортировать.
           # Значит и при смене палитры (source = "wallpaper") импорт надо повторять.
           #
-          # "neovim" УБРАН намеренно, и это не уборка, а необходимость. Тема
-          # редактора теперь статичная (см. home/nixvim.nix, colorschemes.catppuccin),
-          # то есть строки `pcall(require, 'matugen')` в init.lua больше нет.
-          # А apply.sh этого шаблона, не найдя lazy.nvim, идёт во вторую ветку,
-          # грепает init.lua ровно на эту строку и, не найдя её, дописывает
-          # вызов сам — в read-only симлинк на /nix/store. Запись падает,
-          # скрипт стоит на `set -euo pipefail`, и post_hook валится на каждой
-          # смене обоев. Держать шаблон включённым можно только вместе с той
-          # строкой; раз строки нет — нет и шаблона.
+          # Редактор — Helix со статичной Doki (home/helix), фон — от Kitty.
+          # Шаблон neovim не нужен: он пытается править init.lua.
           # "obsidian" убран: Obsidian на Minimal (Rosé Pine), а шаблон на каждой
           # смене обоев переписывал snippets/noctalia.css и плодил sync-conflict
           # копии в Syncthing.
@@ -485,7 +478,7 @@ in
       # editor_command делится по пробелам, путь к CLAUDE.md дописывается в конец.
       plugin_settings."nightwatch75/claude-cockpit" = {
         terminal = "kitty";
-        editor_command = "kitty -e nvim";
+        editor_command = "kitty -e hx";
       };
 
       # Русский + английский разом: tesseract склеивает модели через «+».

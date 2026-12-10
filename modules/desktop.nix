@@ -117,7 +117,6 @@ in
 
   environment.systemPackages = with pkgs; [
     firefoxpwa
-    (callPackage ../pkgs/lumina-cleaner.nix { })
     inputs.luciole.packages.${stdenv.hostPlatform.system}.default
     kitty # терминал (единственный; вместо alacritty/rio)
     xwayland-satellite # X11-приложения

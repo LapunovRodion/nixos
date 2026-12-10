@@ -3,9 +3,9 @@
     ./claude
     ./desktop.nix
     ./git.nix
+    ./helix
     ./kitty
     ./media.nix
-    ./nixvim.nix
     ./pi
     ./shell.nix
     ./tuios.nix

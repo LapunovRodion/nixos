@@ -18,6 +18,32 @@ let
     '';
   });
   inherit (pkgs.stdenv.hostPlatform) system;
+  # Reuse the CLI source and offline Bun cache from the same flake input.
+  plannotatorPi = inputs.llm-agents.packages.${system}.plannotator.overrideAttrs (old: {
+    pname = "plannotator-pi-extension";
+    nativeBuildInputs = old.nativeBuildInputs ++ [ pkgs.nodejs ];
+    postBuild = ''
+      bun run --cwd apps/pi-extension build
+      # Vendored html-assets imports parse5, missing from the extension's runtime dependencies.
+      bun build packages/shared/html-assets.ts --target=node --format=esm \
+        --outfile=apps/pi-extension/generated/html-assets.ts
+      (cd apps/pi-extension && npm pack --ignore-scripts --pack-destination "$TMPDIR")
+    '';
+    installPhase = ''
+      runHook preInstall
+      rm -rf node_modules apps/*/node_modules packages/*/node_modules
+      bun install --offline --frozen-lockfile --ignore-scripts --production \
+        --linker=isolated --filter @plannotator/pi-extension
+
+      extension="$out/apps/pi-extension"
+      mkdir -p "$extension" "$out/node_modules"
+      tar -xf "$TMPDIR/plannotator-pi-extension-${old.version}.tgz" -C "$extension" --strip-components=1
+      cp -r apps/pi-extension/node_modules "$extension/"
+      cp -r node_modules/.bun "$out/node_modules/"
+      runHook postInstall
+    '';
+    doInstallCheck = false;
+  });
   qmd = inputs.qmd.packages.${system}.default;
   chartli = pkgs.callPackage ../../pkgs/chartli.nix { src = inputs.chartli.outPath; };
   chromeDevtools = pkgs.writeShellScriptBin "chrome-devtools-mcp" ''
@@ -154,7 +180,7 @@ in
   ];
 
   home.file = {
-    ".pi/agent/extensions/plannotator".source = piExtensions.plannotator-pi-extension;
+    ".pi/agent/extensions/plannotator".source = "${plannotatorPi}/apps/pi-extension";
     ".pi/agent/extensions/remote-pi.ts".text = ''
       export default async function (pi) {
         process.env.REMOTE_PI_RELAY = "https://remote-pi.home.coresim.win";
