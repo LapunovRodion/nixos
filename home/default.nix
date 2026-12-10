@@ -10,6 +10,7 @@
     ./shell.nix
     ./tuios.nix
     ./umbriel.nix
+    ./yazi
     ./zen
   ];
 

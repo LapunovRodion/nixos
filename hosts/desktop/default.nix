@@ -16,6 +16,7 @@
 
   environment.systemPackages = [
     pkgs.wayvnc
+    (pkgs.callPackage ../../pkgs/seppia.nix { })
   ];
 
   # 5900 — wayvnc (см. hosts/desktop/umbriel.toml). Открыт для всей локалки,

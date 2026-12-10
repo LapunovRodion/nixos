@@ -98,6 +98,7 @@ in
         lang = "ru";
         app_icon_color = "primary";
         polkit_agent = true; # агент авторизации: без него sudo-диалоги GUI не всплывают
+        greeter_sync.auto_sync = true;
         password_style = "random";
         screen_time_enabled = true;
         # приложения из шелла — как systemd-юниты, иначе умирают при рестарте

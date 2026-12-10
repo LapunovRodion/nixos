@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 # =============================================================
 # Рабочий стол «Umbriel + noctalia» — системная часть.
@@ -7,14 +7,36 @@
 # Включается строкой imports в modules/default.nix.
 # =============================================================
 
+let
+  # shortcut: бэкпорты из nixpkgs #599397 и #599442, удалить, когда версии дойдут до основного пина.
+  backport = pkg: version: hash: extra:
+    if lib.versionOlder pkg.version version then
+      pkg.overrideAttrs (old: {
+        inherit version;
+        src = pkgs.fetchFromGitHub {
+          owner = "noctalia-dev";
+          repo = old.pname;
+          tag = "v${version}";
+          inherit hash;
+        };
+      } // extra old)
+    else
+      pkg;
+in
 {
   # ---------------------------------------------------------------
   # Композитор: Umbriel
   # ---------------------------------------------------------------
   # Umbriel — от авторов noctalia, конфиг в home/umbriel/config.toml.
-  # Модуль и пакет — из nixpkgs (бинарник из кеша), свой flake не нужен.
   # niri (был запасной сессией) убран 2026-10-08, конфиг — в git-истории.
-  programs.umbriel.enable = true;
+  programs.umbriel = {
+    enable = true;
+    package = backport pkgs.umbriel "1.0.0" "sha256-0/aLp/l3SK/QhtxaOtSSCa1pwCbmDiZQZPasCSR9QsI=" (old: {
+      nativeBuildInputs = old.nativeBuildInputs ++ [ pkgs.bashInteractive ];
+      doInstallCheck = true;
+    });
+    portalPackage = backport pkgs.xdg-desktop-portal-umbriel "1.0.0" "sha256-j74BuybejIxsnURWtjN0Ja6hZTaa3dRNfVlPfgvVl0g=" (_: { });
+  };
   # Встроенный umbriel-portals.conf знает только umbriel и gtk.
   # Выбор файлов — Luciole, Secret — gnome-keyring (пароли Zen и т.п.).
   xdg.portal.config.umbriel = {
@@ -26,14 +48,12 @@
     "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
   };
 
-  # Логин-менеджер: greetd + tuigreet. По умолчанию — Umbriel; F3 в
-  # tuigreet — выбор другой сессии из --sessions.
-  services.greetd = {
+  # greetd + Noctalia Greeter; оформление синхронизируется из шелла.
+  services.displayManager.noctalia-greeter = {
     enable = true;
-    settings.default_session = {
-      command = "${pkgs.tuigreet}/bin/tuigreet --time --sessions ${config.services.displayManager.sessionData.desktops}/share/wayland-sessions --cmd start-umbriel";
-      user = "greeter";
-    };
+    settings.session.default = "umbriel";
+    # Без пароля — только ограниченная синхронизация оформления, не команд.
+    passwordlessSyncUsers = [ "artur" ];
   };
 
   # ---------------------------------------------------------------
@@ -41,6 +61,10 @@
   # ---------------------------------------------------------------
   programs.noctalia = {
     enable = true;
+    package = backport pkgs.noctalia "5.7.0" "sha256-cYii5OGvs1KscSM72T1zr0BuTxSM6OyaRiGtIzCTwxs=" (_: {
+      # Как в nixpkgs: этот тест сломан в 5.7.0.
+      disabledTests = [ "noctalia:plugin_file_cache" ];
+    });
     recommendedServices.enable = true; # NetworkManager, Bluetooth, UPower, power-profiles-daemon
   };
 

@@ -117,29 +117,7 @@ in
 
   environment.systemPackages = with pkgs; [
     firefoxpwa
-    (let
-      aquilum = appimageTools.wrapType2 rec {
-        pname = "aquilum";
-        version = "0.3.39";
-        src = fetchurl {
-          url = "https://github.com/Freaction/Aquilum/releases/download/v${version}/Aquilum_${version}_amd64.AppImage";
-          hash = "sha256-D6HYP3JXvqvj7Htk5VPqGIaD6yLEkuVC1KM178Yq6bA=";
-        };
-      };
-    in
-    symlinkJoin {
-      name = "aquilum-desktop";
-      paths = [
-        aquilum
-        (makeDesktopItem {
-          name = "aquilum";
-          desktopName = "Aquilum";
-          exec = "${aquilum}/bin/aquilum";
-          icon = "accessories-text-editor";
-          categories = [ "Office" ];
-        })
-      ];
-    })
+    (callPackage ../pkgs/lumina-cleaner.nix { })
     inputs.luciole.packages.${stdenv.hostPlatform.system}.default
     kitty # терминал (единственный; вместо alacritty/rio)
     xwayland-satellite # X11-приложения

@@ -75,6 +75,8 @@ match.app_id = "^zen-twilight$"
 match.title = "(^| — )Little Zen$"
 default_floating = true
 default_maximize = false
+default_floating_size = { width = 0.65, height = 0.70 }
+default_position = { x = 0, y = 0, anchor = "center" }
 
 [[window_rule]]
 match.title = "^(Picture-in-Picture|Picture in picture)$"
@@ -220,6 +222,8 @@ blur_optimized = false
 
 "Mod+Tab" = "workspace-focus-last"
 "Mod+Space" = { action = "spawn noctalia msg window-switcher", repeat = false }
+"Mod+X" = { action = "window-toggle-scratchpad", repeat = false }
+"Mod+C" = { action = "scratchpad-toggle", repeat = false }
 
 "Mod+BracketLeft" = "window-consume-or-expel-left"
 "Mod+BracketRight" = "window-consume-or-expel-right"
@@ -236,7 +240,7 @@ blur_optimized = false
 "Mod+F" = { action = "window-toggle-maximize", repeat = false }
 "Mod+Shift+F" = { action = "window-toggle-fullscreen", repeat = false }
 "Mod+M" = { action = "window-toggle-maximize-to-edges", repeat = false }
-"Mod+C" = "column-center"
+"Mod+Shift+C" = "column-center"
 
 "Mod+Minus" = "window-modify-primary-extent -0.1"
 "Mod+Equal" = "window-modify-primary-extent 0.1"
