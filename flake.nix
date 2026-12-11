@@ -30,7 +30,6 @@
       flake = false;
     };
 
-    luciole.url = "github:noctalia-dev/luciole";
 
     clin-rs = {
       url = "github:reekta92/clin-rs";

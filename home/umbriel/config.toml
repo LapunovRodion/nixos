@@ -110,7 +110,7 @@ blur_optimized = false
 "Mod+T" = { action = "spawn kitty", repeat = false }
 "Mod+D" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
 "Mod+B" = { action = "spawn zen-twilight", repeat = false }
-"Mod+E" = { action = "spawn luciole", repeat = false }
+"Mod+E" = { action = "spawn kitty -e yazi", repeat = false }
 "Mod+Alt+E" = { action = "spawn kitty -e yazi", repeat = false }
 "Super+Alt+L" = { action = "spawn noctalia msg session lock", repeat = false }
 "Super+Alt+S" = { action = "spawn pkill orca || exec orca", allow_when_locked = true, repeat = false }

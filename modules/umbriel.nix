@@ -38,13 +38,13 @@ in
     portalPackage = backport pkgs.xdg-desktop-portal-umbriel "1.0.0" "sha256-j74BuybejIxsnURWtjN0Ja6hZTaa3dRNfVlPfgvVl0g=" (_: { });
   };
   # Встроенный umbriel-portals.conf знает только umbriel и gtk.
-  # Выбор файлов — Luciole, Secret — gnome-keyring (пароли Zen и т.п.).
+  # Выбор файлов — Yazi через termfilechooser, Secret — gnome-keyring.
   xdg.portal.config.umbriel = {
     default = [
       "umbriel"
       "gtk"
     ];
-    "org.freedesktop.impl.portal.FileChooser" = [ "luciole" ];
+    "org.freedesktop.impl.portal.FileChooser" = [ "termfilechooser" ];
     "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
   };
 

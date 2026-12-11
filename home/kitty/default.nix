@@ -5,24 +5,15 @@
   programs.kitty = {
     enable = true;
 
-    # Вариант Mono, и это не косметика: у сборок Nerd Fonts именно в нём
-    # иконочные глифы ужаты до ОДИНАРНОЙ ширины ячейки. В обычном
-    # «JetBrainsMono Nerd Font» они двойные и разъезжаются по сетке в
-    # любом TUI. Та же причина, по которой у стоявшего здесь раньше
-    # Lyth Mono брался вариант Term.
-    #
-    # Nerd-глифы вшиты, поэтому ни symbol_map, ни запасного шрифта не
-    # нужно. Лигатуры у JetBrains есть — значит disable_ligatures ниже
-    # не висит впустую.
-    #
-    # Шрифт шире Iosevka, из которой собран Lyth: на 13 pt в окно
-    # помещается заметно меньше колонок, чем помещалось на 11.5.
     font = {
-      name = "JetBrainsMono Nerd Font Mono";
+      name = "Departure Mono";
       size = 13;
     };
 
     settings = {
+      # Иконки промпта и TUI остаются шириной в одну ячейку.
+      symbol_map = "U+E000-U+F8FF,U+F0000-U+FFFFD JetBrainsMono Nerd Font Mono";
+
       # Рамку и тень рисует композитор, свои декорации не нужны.
       hide_window_decorations = "yes";
       window_padding_width = 14;
@@ -99,9 +90,6 @@
       cursor_stop_blinking_after = "12.0";
       # В неактивном сплите курсор — контур: видно, где он, но глаз не тянет.
       cursor_shape_unfocused = "hollow";
-
-      # Лигатуры нужны, но под курсором разъезжаются — там показываем раздельно.
-      disable_ligatures = "cursor";
 
       # Скроллбар (kitty 0.48). Показывается при наведении на правый край,
       # чтобы не отъедать колонку постоянно. Ширина и радиус — в ширинах

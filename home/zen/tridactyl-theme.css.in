@@ -4,7 +4,7 @@
    home/noctalia.nix, [theme.templates.user.tridactyl].
    Переменные — из темы по умолчанию Tridactyl 1.25 (static/themes/default). *>
 :root {
-    --tridactyl-font-family: "JetBrainsMono Nerd Font", monospace;
+    --tridactyl-font-family: "Departure Mono", monospace;
     --tridactyl-bg: {{colors.surface.default.hex}};
     --tridactyl-fg: {{colors.on_surface.default.hex}};
 

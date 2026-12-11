@@ -1,30 +1,49 @@
 { lib, pkgs, ... }:
 
-let
-  kbd = import ../keyboard-ru.nix { inherit lib; };
-
-  # ---- зеркальные биндинги yazi ----
-  #
-  # Штатные бинды yazi (их около сотни) лежат отдельным сгенерированным
-  # файлом, свои — зеркалятся функцией ниже прямо на месте, в keymap.
-  yaziRu = import ./keymap-ru.nix;
-
-  # Каждой записи keymap подставляет кириллическую клавишу, оставляя run и
-  # desc. Записи, где переводить нечего (<C-y>, <Esc>), выбрасываются:
-  # дубликат один в один только замусорил бы справку.
-  yaziMirror =
-    let
-      swap =
-        e:
-        let
-          keys = if builtins.isList e.on then e.on else [ e.on ];
-          ru = map (k: kbd.mirrorMap.${k} or k) keys;
-        in
-        if ru == keys then null else e // { on = if builtins.isList e.on then ru else builtins.head ru; };
-    in
-    entries: lib.filter (e: e != null) (map swap entries);
-in
 {
+  home.packages = [ pkgs.ripdrag ];
+
+  # Прямой запуск в Kitty: не зависим от того, какой терминал найдёт xdg-open.
+  xdg.desktopEntries.yazi = {
+    name = "Yazi";
+    exec = "${lib.getExe pkgs.kitty} -e ${lib.getExe pkgs.yazi} %u";
+    icon = "yazi";
+    terminal = false;
+    categories = [ "System" "FileTools" "FileManager" ];
+    mimeType = [ "inode/directory" ];
+  };
+  xdg.mimeApps = {
+    enable = true;
+    defaultApplications."inode/directory" = [ "yazi.desktop" ];
+  };
+
+  home.sessionVariables = {
+    GTK_USE_PORTAL = "1"; # GTK 3
+    GDK_DEBUG = "portals"; # GTK 4
+    QT_QPA_PLATFORMTHEME = "xdgdesktopportal";
+  };
+
+  xdg.configFile."xdg-desktop-portal-termfilechooser/config".text = ''
+    [filechooser]
+    cmd=${pkgs.xdg-desktop-portal-termfilechooser}/share/xdg-desktop-portal-termfilechooser/yazi-wrapper.sh
+    env=TERMCMD=${lib.getExe pkgs.kitty} --class yazi-filechooser
+    env=PATH=${lib.makeBinPath [ pkgs.yazi pkgs.coreutils ]}:/run/current-system/sw/bin
+    default_dir=$HOME
+    open_mode=suggested
+    save_mode=suggested
+  '';
+
+  # FileChooser не обслуживает «Показать в папке»: это другой D-Bus-интерфейс.
+  xdg.configFile."org.freedesktop.FileManager1.common/config".text = let
+    wrapper = pkgs.writeShellScript "yazi-filemanager" ''
+      export TERMCMD="${lib.getExe pkgs.kitty} --class yazi"
+      export PATH="${lib.makeBinPath [ pkgs.yazi pkgs.coreutils ]}:$PATH"
+      exec ${pkgs.bash}/bin/bash ${pkgs.org-freedesktop-filemanager1-common}/share/org.freedesktop.FileManager1.common/yazi-wrapper.sh "$@"
+    '';
+  in ''
+    cmd=${wrapper}
+  '';
+
   # --- файловый менеджер: хук `y` (сменить каталог при выходе) ---
   programs.yazi = {
     enable = true;
@@ -102,99 +121,88 @@ in
     };
 
     keymap = {
-      # Свои бинды и их зеркала идут ПЕРЕД зеркалами штатных: в prepend_keymap
-      # выигрывает первое совпадение, а переопределения ниже (l → smart-enter,
-      # p → smart-paste, f → jump-to-char) должны победить и в русской
-      # раскладке тоже, а не откатиться к заводскому поведению yazi.
-      mgr.prepend_keymap =
-        let
-          own = [
-            {
-              on = "M";
-              run = "plugin mount";
-              desc = "Диски: смонтировать / отмонтировать";
-            }
+      # Только английские сочетания, без дублей в справке F1.
+      mgr.prepend_keymap = [
+        {
+          on = "M";
+          run = "plugin mount";
+          desc = "Диски: смонтировать / отмонтировать";
+        }
 
-            # l вместо штатного enter: на каталоге — войти, на файле — открыть.
-            {
-              on = "l";
-              run = "plugin smart-enter";
-              desc = "Войти в каталог или открыть файл";
-            }
+        # l вместо штатного enter: на каталоге — войти, на файле — открыть.
+        {
+          on = "l";
+          run = "plugin smart-enter";
+          desc = "Войти в каталог или открыть файл";
+        }
 
-            # f перехвачен у штатного `filter --smart` и отдан прыжку по символу,
-            # а фильтр переехал на F — в варианте smart-filter он всё равно лучше:
-            # не выходит из ввода и сам проваливается в единственный подошедший каталог.
-            {
-              on = "f";
-              run = "plugin jump-to-char";
-              desc = "Прыгнуть к файлу на символ";
-            }
-            {
-              on = "F";
-              run = "plugin smart-filter";
-              desc = "Умный фильтр";
-            }
+        # f перехвачен у штатного `filter --smart` и отдан прыжку по символу,
+        # а фильтр переехал на F — в варианте smart-filter он всё равно лучше:
+        # не выходит из ввода и сам проваливается в единственный подошедший каталог.
+        {
+          on = "f";
+          run = "plugin jump-to-char";
+          desc = "Прыгнуть к файлу на символ";
+        }
+        {
+          on = "F";
+          run = "plugin smart-filter";
+          desc = "Умный фильтр";
+        }
 
-            # p вместо штатного paste: кладёт в каталог под курсором, а не в текущий.
-            {
-              on = "p";
-              run = "plugin smart-paste";
-              desc = "Вставить в каталог под курсором";
-            }
+        # p вместо штатного paste: кладёт в каталог под курсором, а не в текущий.
+        {
+          on = "p";
+          run = "plugin smart-paste";
+          desc = "Вставить в каталог под курсором";
+        }
 
-            {
-              on = [
-                "c"
-                "m"
-              ];
-              run = "plugin chmod";
-              desc = "chmod на выделенных";
-            }
-
-            # Не <C-d>, как советует README плагина: там штатный «полстраницы вниз».
-            {
-              on = "<C-y>";
-              run = "plugin diff";
-              desc = "Diff выделенного с файлом под курсором";
-            }
-
-            {
-              on = "T";
-              run = "plugin toggle-pane max-preview";
-              desc = "Развернуть / свернуть превью";
-            }
-
-            # Не +/-, как советует README: `-` занят штатным symlink.
-            # Пара +/= выбрана как соседние клавиши (+ это Shift+=).
-            {
-              on = "+";
-              run = "plugin zoom 1";
-              desc = "Приблизить превью";
-            }
-            {
-              on = "=";
-              run = "plugin zoom -1";
-              desc = "Отдалить превью";
-            }
-
-            {
-              on = "C";
-              run = "plugin ouch";
-              desc = "Упаковать в архив";
-            }
+        {
+          on = [
+            "c"
+            "m"
           ];
-        in
-        own ++ yaziMirror own ++ yaziRu.mgr;
+          run = "plugin chmod";
+          desc = "chmod на выделенных";
+        }
 
-      # Остальные режимы своих биндов не имеют — только зеркала штатных.
-      # input и cmp сознательно не зеркалятся: там набирают текст, и подмена
-      # кириллицы на латиницу сломала бы ввод (см. home/yazi-keymap-ru.nix).
-      tasks.prepend_keymap = yaziRu.tasks;
-      spot.prepend_keymap = yaziRu.spot;
-      pick.prepend_keymap = yaziRu.pick;
-      confirm.prepend_keymap = yaziRu.confirm;
-      help.prepend_keymap = yaziRu.help;
+        # Не <C-d>, как советует README плагина: там штатный «полстраницы вниз».
+        {
+          on = "<C-y>";
+          run = "plugin diff";
+          desc = "Diff выделенного с файлом под курсором";
+        }
+
+        {
+          on = "T";
+          run = "plugin toggle-pane max-preview";
+          desc = "Развернуть / свернуть превью";
+        }
+
+        # Не +/-, как советует README: `-` занят штатным symlink.
+        # Пара +/= выбрана как соседние клавиши (+ это Shift+=).
+        {
+          on = "+";
+          run = "plugin zoom 1";
+          desc = "Приблизить превью";
+        }
+        {
+          on = "=";
+          run = "plugin zoom -1";
+          desc = "Отдалить превью";
+        }
+
+        {
+          on = "C";
+          run = "plugin ouch";
+          desc = "Упаковать в архив";
+        }
+        {
+          on = "<A-d>";
+          run = "shell '${lib.getExe pkgs.ripdrag} --all --and-exit %s' --orphan";
+          desc = "Перетащить выделенные файлы в другое приложение";
+        }
+      ];
     };
   };
 }

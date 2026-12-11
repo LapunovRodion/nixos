@@ -43,6 +43,10 @@
   # своим @import и ломает цвета noctalia для libadwaita.
   gtk = {
     enable = true;
+    font = {
+      name = "Departure Mono";
+      size = 11;
+    };
     gtk3.theme = {
       package = pkgs.adw-gtk3;
       name = "adw-gtk3-dark";

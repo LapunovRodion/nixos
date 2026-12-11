@@ -49,6 +49,22 @@ let
   chromeDevtools = pkgs.writeShellScriptBin "chrome-devtools-mcp" ''
     exec "${pkgs.nodejs}/bin/node" "${inputs.chrome-devtools-mcp-src}/out/Default/gen/src/bin/chrome-devtools-mcp.js" "$@"
   '';
+  # The published release already contains dist/; no npm build or local lockfile needed.
+  piAutocommit = let
+    version = "0.3.1";
+    release = pkgs.fetchurl {
+      url = "https://registry.npmjs.org/@335g/pi-autocommit/-/pi-autocommit-${version}.tgz";
+      hash = "sha512-Ywd04JEVJ71g4GBJyKbWQqBdrJ06qXpc8ZH0bmN5bmr2Dd6ta/k3gFqOcUW1ZQcUTbO4TLAjShVAw4H40itHOA==";
+    };
+    picomatch = pkgs.fetchurl {
+      url = "https://registry.npmjs.org/picomatch/-/picomatch-4.0.5.tgz";
+      hash = "sha512-RvwwcruNjI1ncT5xRakeyS9Lf8lcItv34KD+aif+VH9kduAyfYBipGh12274xtenIPZ119/R9BdTBa8gAwSh0A==";
+    };
+  in pkgs.runCommand "pi-autocommit-${version}" { } ''
+    mkdir -p "$out/node_modules/picomatch"
+    tar -xf ${release} -C "$out" --strip-components=1
+    tar -xf ${picomatch} -C "$out/node_modules/picomatch" --strip-components=1
+  '';
   piCompactTools = pkgs.runCommand "pi-compact-tools" { } ''
     mkdir -p "$out"
     cp ${./compact-tools.ts} "$out/index.ts"
@@ -195,6 +211,7 @@ in
     ".pi/agent/extensions/00-compact-tools".source = piCompactTools;
     ".pi/agent/extensions/pi-open-tui".source = piOpenTui;
     ".pi/agent/extensions/pi-btw".source = inputs.pi-btw;
+    ".pi/agent/extensions/pi-autocommit".source = piAutocommit;
     ".pi/agent/extensions/pi-file-diff".source = piFileDiff;
     ".pi/agent/extensions/pi-pretty-task".source = inputs.pi-pretty-task;
     ".pi/agent/extensions/rpiv-todo".source = rpivTodo;
@@ -300,9 +317,13 @@ in
       })}";
       jqOperation = ''
         if ($dynamic | type) == "object" then
+          # Drop the old npm entry now that Home Manager links the extension.
+          def isAutocommit:
+            (if type == "object" then .source else . end) | tostring
+            | test("^npm:@335g/pi-autocommit(@.*)?$");
           ($dynamic + $static)
           | .packages = reduce $static.packages[] as $package
-              ($dynamic.packages // [];
+              (($dynamic.packages // []) | map(select(isAutocommit | not));
                if index($package) == null then . + [$package] else . end)
         else error("expected a Pi settings object") end
       '';

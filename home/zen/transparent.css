@@ -19,6 +19,18 @@
  * поэтому значения ниже явные.
  * ============================================================= */
 
+/* Шрифт интерфейса Zen; шрифты страниц настраиваются отдельно в user.js. */
+:root,
+input,
+button,
+label,
+menu,
+menuitem,
+toolbarbutton,
+.tab-label {
+  font-family: "Departure Mono", monospace !important;
+}
+
 :root {
   /* Плотность стекла: больше — читаемее, меньше — виднее обои. */
   --noctalia-glass: color-mix(in srgb, var(--base) 55%, transparent);

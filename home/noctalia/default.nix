@@ -93,8 +93,7 @@ in
 
       # ---- Оболочка ------------------------------------------------
       shell = {
-        # Rubik — шрифт Caelestia (ставится в modules/desktop.nix, fonts).
-        font_family = "Rubik";
+        font_family = "Departure Mono";
         lang = "ru";
         app_icon_color = "primary";
         polkit_agent = true; # агент авторизации: без него sudo-диалоги GUI не всплывают
@@ -563,7 +562,7 @@ in
         };
         widget = {
           # часы: только время, по центру своей коробки, цветом primary,
-          # шрифт — общий шелла (Rubik)
+          # шрифт — общий шелла
           desktop-widget-0000000000000004 = {
             type = "clock";
             output = primaryOutput;

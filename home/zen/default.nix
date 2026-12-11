@@ -13,15 +13,17 @@
     lib.hm.dag.entryAfter [ "linkGeneration" ] (
       let
         userJs = pkgs.writeText "zen-user.js" ''
-          // Моноширинный на страницах: <pre>, <code>, любой листинг.
-          // Раздельно для латиницы и кириллицы — Firefox держит настройку
-          // шрифта на каждую систему письма, и одной x-western мало:
-          // на русских страницах язык определяется как x-cyrillic.
-          // Без суффикса Mono, в отличие от kitty: там он нужен, чтобы
-          // иконочные глифы не ломали сетку терминала, а на веб-странице
-          // ужимать нечего.
-          user_pref("font.name.monospace.x-western", "JetBrainsMono Nerd Font");
-          user_pref("font.name.monospace.x-cyrillic", "JetBrainsMono Nerd Font");
+          // Все файловые диалоги — через XDG portal (Yazi).
+          user_pref("widget.use-xdg-desktop-portal.file-picker", 1);
+
+          // Использовать свои шрифты вместо заданных сайтами.
+          user_pref("browser.display.use_document_fonts", 0);
+          ${lib.concatMapStringsSep "\n" (
+            group:
+            lib.concatMapStringsSep "\n" (
+              family: ''user_pref("font.name.${family}.${group}", "Departure Mono");''
+            ) [ "serif" "sans-serif" "monospace" ]
+          ) [ "x-western" "x-cyrillic" "x-unicode" ]}
 
           // Своя стартовая страница. Живёт НА СЕРВЕРЕ отдельным сервисом
           // (/opt/startpage: nginx на 127.0.0.1:8095 + tailscale serve на :8445),

@@ -90,9 +90,11 @@ in
   # Портал для скриншотов/скриншеринга
   xdg.portal = {
     enable = true;
-    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
-    # Пакет Luciole уже предоставляет luciole.portal и D-Bus-сервис.
-    config.common."org.freedesktop.impl.portal.FileChooser" = [ "luciole" ];
+    extraPortals = [
+      pkgs.xdg-desktop-portal-gtk
+      pkgs.xdg-desktop-portal-termfilechooser
+    ];
+    config.common."org.freedesktop.impl.portal.FileChooser" = [ "termfilechooser" ];
   };
 
   # Обязателен вместе с xdg.portal: document-portal монтирует
@@ -105,10 +107,10 @@ in
   services.gvfs.enable = true; # корзина, сеть (smb/sftp), телефоны по MTP, admin:// (root)
   programs.gdk-pixbuf.modulePackages = [ pkgs.webp-pixbuf-loader ];
 
-  # Luciole — папки и выбор файлов; внешние веб-ссылки — Zen Twilight.
+  # Yazi — папки и выбор файлов; внешние веб-ссылки — Zen Twilight.
   # Основной desktop-launcher передаёт ссылки напрямую в Little Zen (ниже).
   xdg.mime.defaultApplications = {
-    "inode/directory" = "dev.noctalia.luciole.desktop";
+    "inode/directory" = "yazi.desktop";
     "x-scheme-handler/http" = "zen-twilight.desktop";
     "x-scheme-handler/https" = "zen-twilight.desktop";
     "text/html" = "zen-twilight.desktop";
@@ -117,7 +119,7 @@ in
 
   environment.systemPackages = with pkgs; [
     firefoxpwa
-    inputs.luciole.packages.${stdenv.hostPlatform.system}.default
+    org-freedesktop-filemanager1-common # «Показать в папке» через D-Bus → Yazi
     kitty # терминал (единственный; вместо alacritty/rio)
     xwayland-satellite # X11-приложения
     # Зеркалирование монитора. Своего дублирования выходов у композитора нет:
@@ -378,57 +380,26 @@ in
   fonts = {
     enableDefaultPackages = true;
     packages = with pkgs; [
-      # Iosevka-сборка с Nerd-глифами внутри. Держим ради охвата:
-      # ~17900 кодовых точек — ловит то, чего нет в JetBrains Mono.
-      # Четыре веса плюс курсивы.
-      # Основным больше не является — узкий, и на крупном кегле это
-      # видно; моноширина везде уехала на JetBrains Mono.
-      lyth-mono
-
-      # Основной гротеск: интерфейсы GTK и текст в вебе, где сайт
-      # не назвал шрифт сам. Берём ibm-plex.sans, а не ibm-plex
-      # целиком: полный пакет тянет арабский, деванагари, тайский,
-      # иврит, японский и корейский — 334 МиБ замыкания против 5.3.
-      # Не путать с ibm-plex.sans-variable: там семейство называется
-      # «IBM Plex Sans Var», и defaultFonts по имени его не найдёт.
-      ibm-plex.sans
-
-      # Основной шрифт с засечками: длинные статьи, читалки, всё,
-      # что просит serif. ParaType рисовал его по госпрограмме под
-      # русский, так что кириллица здесь первична, а не пририсована
-      # к латинице задним числом.
-      paratype-pt-serif
-
-      nerd-fonts.jetbrains-mono # ttf-jetbrains-mono-nerd
-      # Шрифт шелла noctalia (как у Caelestia), кириллица есть.
-      rubik
+      departure-mono
+      lyth-mono # Запасные моноширинные глифы.
+      nerd-fonts.jetbrains-mono # Nerd-иконки в Kitty.
       noto-fonts # noto-fonts
       noto-fonts-cjk-sans # noto-fonts-cjk
       # DejaVu, Liberation и Noto Color Emoji отдельно не нужны: их уже
       # ставит enableDefaultPackages выше.
     ];
     fontconfig.defaultFonts = {
-      # JetBrains Mono самодостаточен: сборка Nerd Fonts, иконки и
-      # powerline у него свои. Lyth — страховка на экзотику,
-      # у Lyth охват шире всех (~17900 знаков).
-      # Здесь ВЕЗДЕ имена без суффикса Mono: он нужен только терминалу,
-      # где иконочные глифы обязаны быть одинарной ширины (см.
-      # programs.kitty в home/kitty/default.nix).
       monospace = [
-        "JetBrainsMono Nerd Font"
+        "Departure Mono"
         "LythMonoTerm Nerd Font"
+        "Noto Sans Mono"
       ];
-
-      # Noto остаётся вторым не как «запасной похуже», а как ловец
-      # экзотики: у Plex 893 знака, у PT Serif 717 — обоим хватает
-      # на кириллицу с типографикой, но на греческом, деванагари
-      # или стрелках подхватит уже Noto.
       sansSerif = [
-        "IBM Plex Sans"
+        "Departure Mono"
         "Noto Sans"
       ];
       serif = [
-        "PT Serif"
+        "Departure Mono"
         "Noto Serif"
       ];
       emoji = [ "Noto Color Emoji" ];
