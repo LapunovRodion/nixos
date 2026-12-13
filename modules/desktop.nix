@@ -189,7 +189,7 @@ in
     })
     jq # davemhammer/tailscale и claude-cockpit разбирают JSON
     # ---- Batch 3a: мессенджеры, торрент (из nixpkgs) ----
-    vesktop # Discord-клиент (вместо discord)
+    (pkgs.callPackage (inputs.nixcord + "/pkgs/discord/phoenix") { withPatches = true; })
     freshgram # форк Telegram (materialgram + фичи AyuGram), бинарник freshGram
     qbittorrent # торренты
     # ---- Связь с телефоном ----
@@ -380,9 +380,11 @@ in
   fonts = {
     enableDefaultPackages = true;
     packages = with pkgs; [
-      departure-mono
-      lyth-mono # Запасные моноширинные глифы.
-      nerd-fonts.jetbrains-mono # Nerd-иконки в Kitty.
+      lyth-mono
+      ibm-plex.sans
+      paratype-pt-serif
+      nerd-fonts.jetbrains-mono
+      rubik
       noto-fonts # noto-fonts
       noto-fonts-cjk-sans # noto-fonts-cjk
       # DejaVu, Liberation и Noto Color Emoji отдельно не нужны: их уже
@@ -390,16 +392,15 @@ in
     ];
     fontconfig.defaultFonts = {
       monospace = [
-        "Departure Mono"
+        "JetBrainsMono Nerd Font"
         "LythMonoTerm Nerd Font"
-        "Noto Sans Mono"
       ];
       sansSerif = [
-        "Departure Mono"
+        "IBM Plex Sans"
         "Noto Sans"
       ];
       serif = [
-        "Departure Mono"
+        "PT Serif"
         "Noto Serif"
       ];
       emoji = [ "Noto Color Emoji" ];

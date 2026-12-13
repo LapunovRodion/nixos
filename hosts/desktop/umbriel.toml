@@ -12,14 +12,17 @@
 [output.HDMI-A-1]   # Acer S221HQL
 mode = "1920x1080"
 position = [0, 0]
+min_workspaces = 3
 
 [output.DP-2]       # Dell P2214H
 mode = "1920x1080"
 position = [1920, 0]
+min_workspaces = 3
 
 [output.HDMI-A-2]   # Samsung
 mode = "1920x1080"
 position = [3840, 0]
+min_workspaces = 3
 
 [general]
 # Samsung — зеркало Acer через wl-mirror; wayvnc на тот же HDMI-A-1 —

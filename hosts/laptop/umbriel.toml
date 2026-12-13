@@ -3,6 +3,7 @@
 # панели 2880x1800 автоматически (см. local.screen в ./default.nix).
 [output.eDP-1]
 scale = 1.75
+min_workspaces = 3
 # Панель (Samsung ATNA40CU05, OLED 120 Гц) по drm_info: vrr_capable=1,
 # HDR PQ/BT.2020, max bpc до 16. Проверка: `umbriel color`, `umbriel tearing`.
 # vrr — только в полноэкранном: на OLED плавающая частота на рабочем

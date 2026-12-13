@@ -78,6 +78,11 @@
     # Обновление: nix flake update hermes-agent → rebuild.
     hermes-agent.url = "github:NousResearch/hermes-agent";
 
+    nixcord = {
+      url = "github:4evy/nixcord/6bb819d3c809e719181ee5fa58e3685be36355a7";
+      flake = false;
+    };
+
     # Готовые Linux-артефакты. Хэши записывает nix flake lock.
     freshgram = {
       url = "file+https://github.com/Snowy-Fluffy/freshGram/releases/download/v7.6.0/freshGram.AppImage";

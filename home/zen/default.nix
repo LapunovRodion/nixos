@@ -16,13 +16,14 @@
           // Все файловые диалоги — через XDG portal (Yazi).
           user_pref("widget.use-xdg-desktop-portal.file-picker", 1);
 
-          // Использовать свои шрифты вместо заданных сайтами.
-          user_pref("browser.display.use_document_fonts", 0);
+          // Явно перезаписать сохранённые в профиле настройки Departure Mono.
+          user_pref("browser.display.use_document_fonts", 1);
           ${lib.concatMapStringsSep "\n" (
-            group:
-            lib.concatMapStringsSep "\n" (
-              family: ''user_pref("font.name.${family}.${group}", "Departure Mono");''
-            ) [ "serif" "sans-serif" "monospace" ]
+            group: ''
+              user_pref("font.name.serif.${group}", "PT Serif");
+              user_pref("font.name.sans-serif.${group}", "IBM Plex Sans");
+              user_pref("font.name.monospace.${group}", "JetBrainsMono Nerd Font");
+            ''
           ) [ "x-western" "x-cyrillic" "x-unicode" ]}
 
           // Своя стартовая страница. Живёт НА СЕРВЕРЕ отдельным сервисом

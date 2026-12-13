@@ -93,7 +93,7 @@ in
 
       # ---- Оболочка ------------------------------------------------
       shell = {
-        font_family = "Departure Mono";
+        font_family = "Rubik";
         lang = "ru";
         app_icon_color = "primary";
         polkit_agent = true; # агент авторизации: без него sudo-диалоги GUI не всплывают
@@ -285,43 +285,31 @@ in
       };
 
       # ---- Бар -----------------------------------------------------
-      # Плавающий «остров» сверху: отступ от края и от концов экрана.
-      # Набор виджетов — как у Caelestia: лаунчер и столы, заголовок окна
-      # по центру, статус и часы справа. Прежний набор (плагины nix-monitor,
-      # nix-status, pulse, media, раскладка, часы капсулой) — в git-истории.
-      # control-center оставлен сверх Caelestia: иначе центр управления
-      # (медиа, погода, графики) открыть нечем.
+      # Слева: часы и столы наверху, CPU/RAM в центре, статус внизу.
+      # Wi-Fi и Bluetooth доступны в центре управления.
       bar.default = {
-        position = "top";
-        thickness = 36; # было 44 — бар выходил слишком высоким
-        margin_edge = 10;
-        # Длиннее, чем было (180): плагинов в баре прибавилось.
-        margin_ends = 80;
-        # Иконки и текст на 20% крупнее заводских — мелкие терялись.
+        position = "left";
+        thickness = 42;
+        margin_edge = 9;
+        margin_ends = 18;
         scale = 1.2;
         capsule = false;
-        contact_shadow = true; # тень на шве бара и выехавшей из него панели
-        # Часы и раскладка — слева, сразу за лаунчером.
+        contact_shadow = true;
         start = [
           "launcher"
-          "clock"
           "keyboard_layout"
+          "clock"
           "workspaces"
           "umbriel-layout"
         ];
-        center = [ "active_window" ];
-        # battery — только там, где батарея есть: на десктопе виджет
-        # показывал бы пустоту.
-        # Плагины (см. plugins.enabled): агенты, игровой режим, процессы, OCR.
+        center = [
+          "cpu"
+          "ram"
+        ];
         end = [
-          "claude-cockpit"
-          "gamer-mode"
           "procmon"
-          "ocr"
           "tailscale"
           "tray"
-          "network"
-          "bluetooth"
           "volume"
         ]
         ++ lib.optional hasBattery "battery"
@@ -359,6 +347,22 @@ in
         # Раскладка в баре — короткой подписью (сами подписи — в
         # shell.keyboard_layout.custom_labels выше).
         keyboard_layout.display = "short";
+        launcher.custom_image = "${pkgs.nixos-icons}/share/icons/hicolor/scalable/apps/nix-snowflake.svg";
+        clock = {
+          vertical_format = "{:%H\n%M}";
+          tooltip_format = "{:%A, %d %B %Y}";
+        };
+
+        cpu = {
+          type = "sysmon";
+          stat = "cpu_usage";
+          visualization = "none";
+        };
+        ram = {
+          type = "sysmon";
+          stat = "ram_pct";
+          visualization = "none";
+        };
 
         # Пилюли с номерами; пустые столы не показываются.
         workspaces = {
@@ -368,11 +372,17 @@ in
       };
 
       # ---- Док -----------------------------------------------------
-      # Выключен: в Caelestia дока нет, запуск — лаунчером из бара.
+      # Виден только по наведению на нижний край, даже на пустом столе.
       dock = {
-        enabled = false;
-        reserve_space = false; # не отъедать место у окон
-        smart_auto_hide = true; # прячется, когда на воркспейсе есть окна
+        enabled = true;
+        position = "bottom";
+        auto_hide = true;
+        smart_auto_hide = false;
+        auto_hide_reveal_delay_ms = 250;
+        reserve_space = false;
+        magnification = true;
+        magnification_scale = 1.2;
+        launcher_position = "start"; # чтобы док работал и без запущенных приложений
       };
 
       # ---- Плагины -------------------------------------------------

@@ -471,6 +471,23 @@
         "type": "github"
       }
     },
+    "nixcord": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797017139,
+        "narHash": "sha256-mbkF0aPTC56GaWVbcFVgVQ+MMX/8oHqAeg3cgzaxv0k=",
+        "owner": "4evy",
+        "repo": "nixcord",
+        "rev": "6bb819d3c809e719181ee5fa58e3685be36355a7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "4evy",
+        "repo": "nixcord",
+        "rev": "6bb819d3c809e719181ee5fa58e3685be36355a7",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1792502884,
@@ -861,6 +878,7 @@
         "llm-agents": "llm-agents",
         "lyth-mono": "lyth-mono",
         "nix-index-database": "nix-index-database",
+        "nixcord": "nixcord",
         "nixpkgs": "nixpkgs_2",
         "noctalia-community-plugins": "noctalia-community-plugins",
         "noctalia-official-plugins": "noctalia-official-plugins",

@@ -6,14 +6,11 @@
     enable = true;
 
     font = {
-      name = "Departure Mono";
+      name = "JetBrainsMono Nerd Font Mono";
       size = 13;
     };
 
     settings = {
-      # Иконки промпта и TUI остаются шириной в одну ячейку.
-      symbol_map = "U+E000-U+F8FF,U+F0000-U+FFFFD JetBrainsMono Nerd Font Mono";
-
       # Рамку и тень рисует композитор, свои декорации не нужны.
       hide_window_decorations = "yes";
       window_padding_width = 14;
