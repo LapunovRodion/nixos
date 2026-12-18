@@ -44,6 +44,28 @@ let
     '';
     doInstallCheck = false;
   });
+  plannotatorTui = pkgs.stdenvNoCC.mkDerivation (finalAttrs: {
+    pname = "plannotator-tui";
+    version = "0.24.0";
+    src = pkgs.fetchurl {
+      url = "https://github.com/plannotator/plannotator-tui/releases/download/v${finalAttrs.version}/plannotator-tui-x86_64-unknown-linux-gnu";
+      hash = "sha256-F6c8jV5VJQizm4qXyQycTAS/jmwPuXB2YPvwcHmWebI=";
+    };
+    dontUnpack = true;
+    nativeBuildInputs = [ pkgs.autoPatchelfHook ];
+    buildInputs = [ pkgs.stdenv.cc.cc.lib pkgs.zlib ];
+    installPhase = ''
+      runHook preInstall
+      install -Dm755 "$src" "$out/bin/plannotator-tui"
+      runHook postInstall
+    '';
+    meta.platforms = [ "x86_64-linux" ];
+  });
+  plannotatorTuiExtension = pkgs.runCommand "plannotator-tui-pi-extension.ts" { } ''
+    ${plannotatorTui}/bin/plannotator-tui pi install --print > "$out"
+    # Keep the existing browser extension's /plannotator-review command.
+    substituteInPlace "$out" --replace-fail plannotator-review plannotator-review-tui
+  '';
   qmd = inputs.qmd.packages.${system}.default;
   chartli = pkgs.callPackage ../../pkgs/chartli.nix { src = inputs.chartli.outPath; };
   chromeDevtools = pkgs.writeShellScriptBin "chrome-devtools-mcp" ''
@@ -183,6 +205,7 @@ in
     chartli
     qmd
     chromeDevtools
+    plannotatorTui
     pkgs.playwright-mcp
     (pkgs.writeShellScriptBin "pi-kitesurf" ''
       export PI_KITESURF=1
@@ -197,6 +220,7 @@ in
 
   home.file = {
     ".pi/agent/extensions/plannotator".source = "${plannotatorPi}/apps/pi-extension";
+    ".pi/agent/extensions/plannotator-tui.ts".source = plannotatorTuiExtension;
     ".pi/agent/extensions/remote-pi.ts".text = ''
       export default async function (pi) {
         process.env.REMOTE_PI_RELAY = "https://remote-pi.home.coresim.win";

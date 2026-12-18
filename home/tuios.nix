@@ -25,6 +25,20 @@
         terminal_focus_right = [ ];
       };
     };
+    notifications = {
+      agent = {
+        notify = true;
+        states = {
+          done = true;
+          errored = true;
+          needs_input = true;
+          idle = false;
+          working = false;
+        };
+      };
+      # Почта остаётся в Inbox и доке, но без системных всплывашек.
+      mail.notify = false;
+    };
     # Сессия переживает закрытие kitty.
     startup.daemon = true;
     # Короткие Bash/чтения Claude Code одобряются из Inbox (Ctrl+B i).
