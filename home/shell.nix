@@ -2,6 +2,7 @@
   lib,
   osConfig,
   inputs,
+  pkgs,
   ...
 }:
 
@@ -76,22 +77,24 @@
         setCursor = true;
         expansion = "nix shell nixpkgs#%";
       };
-      # Обновить все инпуты, кроме llama и её CUDA-зависимостей.
-      # Список берётся из inputs: новые входы попадут сюда после rebuild.
-      # --flake позволяет запускать команды из любого каталога.
-      nfu = "nix flake update ${
-        lib.escapeShellArgs (
-          builtins.attrNames (
-            builtins.removeAttrs inputs [
-              "self"
-              "llama-nixpkgs"
-            ]
-          )
-        )
-      } --flake ${lib.escapeShellArg osConfig.programs.nh.flake}";
       # Обновить только llama; затем ns соберёт и применит новую версию.
       nflu = "nix flake update llama-nixpkgs --flake ${lib.escapeShellArg osConfig.programs.nh.flake}";
     };
+    functions.nfu =
+      let
+        defaultInputs = builtins.attrNames (builtins.removeAttrs inputs [ "self" "llama-nixpkgs" ]);
+        proxy = lib.escapeShellArg "http://${osConfig.local.proxyAddress}";
+      in
+      ''
+        if set -q argv[1]; and contains -- $argv[1] --vpn --proxy
+          set -fx http_proxy ${proxy}
+          set -fx https_proxy ${proxy}
+          set -e argv[1]
+        end
+        ${pkgs.python3}/bin/python3 ${./nfu.py} ${pkgs.nix}/bin/nix \
+          ${lib.escapeShellArg osConfig.programs.nh.flake} \
+          ${lib.escapeShellArg (builtins.toJSON defaultInputs)} $argv
+      '';
   };
 
   # --- умный cd: хук `z` вписывается в fish автоматически ---

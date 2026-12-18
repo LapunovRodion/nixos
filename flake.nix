@@ -3,6 +3,10 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    edgepad = {
+      url = "github:assembledev/edgepad/v0.4.2";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Отдельный пин llama + CUDA: nfu его не трогает, nflu обновляет отдельно.
     llama-nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -84,10 +88,6 @@
     };
 
     # Готовые Linux-артефакты. Хэши записывает nix flake lock.
-    freshgram = {
-      url = "file+https://github.com/Snowy-Fluffy/freshGram/releases/download/v7.6.0/freshGram.AppImage";
-      flake = false;
-    };
     lyth-mono = {
       url = "file+https://github.com/why-trv/LythMono/releases/download/v0.10.0/LythMonoTermNerdFont.zip";
       flake = false;

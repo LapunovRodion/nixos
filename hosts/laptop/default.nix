@@ -1,4 +1,9 @@
-{ config, pkgs, ... }:
+{
+  config,
+  inputs,
+  pkgs,
+  ...
+}:
 
 # =============================================================
 # laptop — ASUS ROG Zephyrus G14 GA403UU.
@@ -12,9 +17,37 @@
   imports = [
     ./hardware-configuration.nix
     ../../modules/dev.nix
+    inputs.edgepad.nixosModules.default
   ];
 
   networking.hostName = "laptop";
+
+  services.edgepad.enable = true;
+  home-manager.users.artur = {
+    imports = [ inputs.edgepad.homeManagerModules.default ];
+    services.edgepad = {
+      enable = true;
+      sliders = [
+        {
+          zone = "left";
+          up = [ "${pkgs.wireplumber}/bin/wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%+" "-l" "1.0" ];
+          down = [ "${pkgs.wireplumber}/bin/wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-" ];
+        }
+        {
+          zone = "right";
+          up = [ "${pkgs.brightnessctl}/bin/brightnessctl" "--class=backlight" "set" "+5%" ];
+          down = [ "${pkgs.brightnessctl}/bin/brightnessctl" "--class=backlight" "set" "5%-" ];
+        }
+      ];
+      gestures = [
+        {
+          zone = "left";
+          direction = "tap";
+          action = [ "${pkgs.wireplumber}/bin/wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle" ];
+        }
+      ];
+    };
+  };
 
   environment.systemPackages = [
     # Разбор расхода батареи: sudo powertop (или --csv=файл для отчёта).

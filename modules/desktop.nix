@@ -12,7 +12,7 @@ let
   lyth-mono = pkgs.callPackage ../pkgs/lyth-mono.nix { src = inputs.lyth-mono.outPath; };
 
   # freshGram — форк Telegram Desktop, нет в nixpkgs. См. pkgs/freshgram.nix.
-  freshgram = pkgs.callPackage ../pkgs/freshgram.nix { src = inputs.freshgram.outPath; };
+  freshgram = pkgs.callPackage ../pkgs/freshgram.nix { };
 
   # Запись экрана одной кнопкой: первый вызов — старт, повторный — стоп.
   # Пока идёт запись, висит уведомление с таймером (обновляется каждые 5 с),

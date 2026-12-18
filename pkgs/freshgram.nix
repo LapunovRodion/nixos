@@ -1,7 +1,7 @@
 {
   lib,
   appimageTools,
-  src,
+  fetchurl,
 }:
 
 # freshGram — форк Telegram Desktop (materialgram-вид + фичи AyuGram).
@@ -10,7 +10,12 @@
 # FHS-окружение appimageTools подкладывает эти библиотеки само.
 let
   pname = "freshgram";
-  version = "release";
+  pin = builtins.fromJSON (builtins.readFile ./freshgram-release.json);
+  inherit (pin) version;
+  src = fetchurl {
+    url = "https://github.com/Snowy-Fluffy/freshGram/releases/download/v${version}/freshGram.AppImage";
+    inherit (pin) hash;
+  };
 
   contents = appimageTools.extract { inherit pname version src; };
 in
