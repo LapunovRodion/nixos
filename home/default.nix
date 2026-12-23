@@ -3,12 +3,12 @@
     ./claude
     ./desktop.nix
     ./git.nix
+    ./herdr.nix
     ./helix
     ./kitty
     ./media.nix
     ./pi
     ./shell.nix
-    ./tuios.nix
     ./umbriel.nix
     ./yazi
     ./zen

@@ -54,20 +54,12 @@ let
         --set http_proxy "http://${proxyAddr}" \
         --set https_proxy "http://${proxyAddr}" \
         --set all_proxy "http://${proxyAddr}" \
-        --set no_proxy "${proxyBypass},remote-pi.home.coresim.win" \
+        --set no_proxy "${proxyBypass}" \
         --set HTTP_PROXY "http://${proxyAddr}" \
         --set HTTPS_PROXY "http://${proxyAddr}" \
         --set ALL_PROXY "http://${proxyAddr}" \
-        --set NO_PROXY "${proxyBypass},remote-pi.home.coresim.win" \
+        --set NO_PROXY "${proxyBypass}" \
         --set NODE_USE_ENV_PROXY 1
-    '';
-  };
-
-  tuios-cli = pkgs.symlinkJoin {
-    name = "tuios-cli";
-    paths = [ pkgs.tuios ];
-    postBuild = ''
-      rm "$out/bin/tuios-web"
     '';
   };
 
@@ -109,7 +101,7 @@ in
     spec-kit
     openspec
     plannotator
-    tuios-cli
+    herdr
   ];
 
   # ---------------------------------------------------------------

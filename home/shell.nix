@@ -77,14 +77,10 @@
         setCursor = true;
         expansion = "nix shell nixpkgs#%";
       };
-      # Обновить только llama; затем ns соберёт и применит новую версию.
-      nflu = "nix flake update llama-nixpkgs --flake ${lib.escapeShellArg osConfig.programs.nh.flake}";
     };
     functions.nfu =
       let
-        defaultInputs = builtins.attrNames (
-          builtins.removeAttrs inputs [ "self" "llama-nixpkgs" "qmd" "seppia-nixpkgs" ]
-        );
+        defaultInputs = builtins.attrNames (builtins.removeAttrs inputs [ "self" "qmd" ]);
         proxy = lib.escapeShellArg "http://${osConfig.local.proxyAddress}";
       in
       ''

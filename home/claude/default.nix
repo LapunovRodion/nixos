@@ -8,16 +8,6 @@
 
 let
   claudeDir = config.programs.claude-code.configDir;
-  tuiosSkill = "${claudeDir}/skills/tuios/SKILL.md";
-  tuiosIntegration =
-    pkgs.runCommand "tuios-claude-integration" { nativeBuildInputs = [ pkgs.tuios ]; }
-      ''
-        export HOME="$TMPDIR/home"
-        export CLAUDE_CONFIG_DIR="$HOME/.claude"
-        mkdir -p "$CLAUDE_CONFIG_DIR" "$out"
-        tuios integration install claude-code
-        cp "$CLAUDE_CONFIG_DIR/settings.json" "$CLAUDE_CONFIG_DIR/skills/tuios/SKILL.md" "$out/"
-      '';
 in
 {
   programs.claude-code = {
@@ -31,20 +21,15 @@ in
       "${inputs.noctalia-community-plugins}/claude-companion";
     ".claude/skills/reverse-engineer-anything".source =
       "${inputs.rea}/.agents/skills/reverse-engineer-anything";
-    "${tuiosSkill}".source = "${tuiosIntegration}/SKILL.md";
   };
 
-  home.activation.tuiosClaudeSkill =
-    lib.hm.dag.entryBetween [ "linkGeneration" ] [ "writeBoundary" ]
-      (lib.hm.generators.mkImpureConfigCleanup { file = config.home.file."${tuiosSkill}"; });
-
-  # Claude и Noctalia пишут в settings.json. Обновляем только хуки tuios.
-  home.activation.tuiosClaudeHooks = lib.hm.dag.entryAfter [ "linkGeneration" ] (
+  # Убираем хуки старой интеграции, не трогая хуки Claude Companion.
+  home.activation.removeTuiosClaudeHooks = lib.hm.dag.entryAfter [ "linkGeneration" ] (
     lib.hm.generators.mkImpureConfigMerger {
       inherit pkgs;
       path = "${claudeDir}/settings.json";
-      staticSettings = "${tuiosIntegration}/settings.json";
-      jqOperation = builtins.readFile ./merge-hooks.jq;
+      staticSettings = pkgs.writeText "empty-claude-settings.json" "{}";
+      jqOperation = builtins.readFile ./remove-tuios-hooks.jq;
       format = "json";
       empty = "{}";
       mode = "600";

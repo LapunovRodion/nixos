@@ -5,7 +5,6 @@
     ./agents.nix
     ./base.nix
     ./desktop.nix
-    ./llama.nix
     ./networking.nix
     ./options.nix
     ./umbriel.nix

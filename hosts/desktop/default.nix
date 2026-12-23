@@ -1,9 +1,4 @@
-{
-  config,
-  inputs,
-  pkgs,
-  ...
-}:
+{ config, pkgs, ... }:
 
 # =============================================================
 # desktop — стационарный: NVIDIA RTX 3060 Eagle 12 ГБ, три монитора
@@ -14,12 +9,6 @@
 # стабильны от загрузки к загрузке.
 # =============================================================
 
-let
-  seppiaPkgs = import inputs.seppia-nixpkgs {
-    inherit (pkgs.stdenv.hostPlatform) system;
-    inherit (pkgs) config;
-  };
-in
 {
   imports = [ ./hardware-configuration.nix ];
 
@@ -27,7 +16,40 @@ in
 
   environment.systemPackages = [
     pkgs.wayvnc
-    (seppiaPkgs.callPackage ../../pkgs/seppia.nix { })
+    (pkgs.writeShellApplication {
+      name = "e65-reconnect";
+      runtimeInputs = [ pkgs.bluez pkgs.coreutils ];
+      text = ''
+        e65=AE:AD:E2:BA:FF:D5
+        timeout 5s bluetoothctl power on
+        # BlueZ reports an error if E65 is already disconnected.
+        timeout 5s bluetoothctl disconnect "$e65" || true
+        sleep 1
+        if output=$(timeout 15s bluetoothctl connect "$e65" 2>&1); then
+          printf '%s\n' "$output"
+          exit 0
+        else
+          status=$?
+        fi
+        printf '%s\n' "$output" >&2
+
+        if [[ $output == *br-connection-key-missing* ]]; then
+          timeout 5s bluetoothctl remove "$e65"
+        elif [[ $output != *"Device $e65 not available"* ]]; then
+          info=$(timeout 5s bluetoothctl info "$e65" 2>&1) || exit "$status"
+          [[ $info == *"Paired: no"* ]] || exit "$status"
+        fi
+
+        echo 'Переведите E65 в режим сопряжения. Ищу наушники…' >&2
+        bluetoothctl --timeout 15 scan on >/dev/null
+        if ! bluetoothctl --agent NoInputNoOutput --timeout 20 pair "$e65"; then
+          echo 'Не удалось создать пару. Включите режим сопряжения и запустите e65-reconnect снова.' >&2
+          exit 1
+        fi
+        timeout 5s bluetoothctl trust "$e65"
+        timeout 15s bluetoothctl connect "$e65"
+      '';
+    })
   ];
 
   # 5900 — wayvnc (см. hosts/desktop/umbriel.toml). Открыт для всей локалки,

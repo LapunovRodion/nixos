@@ -7,16 +7,6 @@
 }:
 
 let
-  piExtensions = inputs.pi-nix.overlays.pi-packages pkgs pkgs;
-  remotePi = piExtensions.remote-pi.overrideAttrs (old: {
-    postInstall = (old.postInstall or "") + ''
-      # nixpkgs installs Pi's host modules under pi-monorepo.
-      host=${pkgs.pi-coding-agent}/lib/node_modules/pi-monorepo
-      ln -sfn "$host" "$out/node_modules/@earendil-works/pi-coding-agent"
-      ln -sfn "$host/node_modules/@earendil-works/pi-tui" "$out/node_modules/@earendil-works/pi-tui"
-      ln -sfn "$host/node_modules/typebox" "$out/node_modules/typebox"
-    '';
-  });
   inherit (pkgs.stdenv.hostPlatform) system;
   # Reuse the CLI source and offline Bun cache from the same flake input.
   plannotatorPi = inputs.llm-agents.packages.${system}.plannotator.overrideAttrs (old: {
@@ -138,7 +128,6 @@ let
     src = inputs.billion-context.outPath;
   };
   contextMode = "${inputs.pi-context-mode}/plugins/claude-code";
-  tuios = pkgs.tuios;
   billionConfig = pkgs.writeText "pi-billion-context.json" (
     builtins.toJSON {
       pi.subagents = false;
@@ -151,7 +140,7 @@ let
       {
         nativeBuildInputs = [
           pkgs.openspec
-          tuios
+          pkgs.herdr
         ];
       }
       ''
@@ -165,10 +154,10 @@ let
         mkdir -p "$project" "$PI_CODING_AGENT_DIR" "$out/skills"
         # Nix даёт сборщику PTY без размера окна. Отключаем анимацию ora.
         TERM=dumb CI=1 openspec init --tools pi --profile core --no-animation "$project"
-        tuios integration install pi
+        herdr integration install pi
 
-        cp "$PI_CODING_AGENT_DIR/extensions/tuios-agent-state.ts" "$out/"
-        # OpenSpec и TUIOS устанавливают скиллы в общий каталог агента.
+        cp "$PI_CODING_AGENT_DIR/extensions/herdr-agent-state.ts" "$out/"
+        # OpenSpec устанавливает скиллы в общий каталог агента.
         cp -r "$HOME/.agents/skills/." "$out/skills/"
         cp -r "${contextMode}/pi/skills/." "$out/skills/"
         ln -s ${inputs.pi-pretty-task}/skills/* "$out/skills/"
@@ -221,14 +210,7 @@ in
   home.file = {
     ".pi/agent/extensions/plannotator".source = "${plannotatorPi}/apps/pi-extension";
     ".pi/agent/extensions/plannotator-tui.ts".source = plannotatorTuiExtension;
-    ".pi/agent/extensions/remote-pi.ts".text = ''
-      export default async function (pi) {
-        process.env.REMOTE_PI_RELAY = "https://remote-pi.home.coresim.win";
-        const { default: load } = await import("${remotePi}/dist/index.js");
-        await load(pi);
-      }
-    '';
-    ".pi/agent/extensions/tuios-agent-state.ts".source = "${piResources}/tuios-agent-state.ts";
+    ".pi/agent/extensions/herdr-agent-state.ts".source = "${piResources}/herdr-agent-state.ts";
     ".pi/agent/extensions/nixos.ts".source = ./nixos.ts;
     ".pi/agent/extensions/modes.ts".source = ./modes.ts;
     ".pi/agent/extensions/pi-subagents".source = "${inputs.pi-packages}/packages/pi-subagents";
@@ -310,12 +292,15 @@ in
     };
   };
 
-  # Внешний вид и обязательные пакеты; сохраняем пакеты, добавленные через pi install.
+  # Модель, внешний вид и обязательные пакеты; сохраняем пакеты из pi install.
   home.activation.piAppearance = lib.hm.dag.entryAfter [ "linkGeneration" ] (
     lib.hm.generators.mkImpureConfigMerger {
       inherit pkgs;
       path = "${config.home.homeDirectory}/.pi/agent/settings.json";
       staticSettings = "${pkgs.writeText "pi-appearance.json" (builtins.toJSON {
+        defaultProvider = "openai-codex";
+        defaultModel = "gpt-6.2-sol";
+        defaultThinkingLevel = "medium";
         theme = "open-tui-mocha";
         tuiMode = "fullscreen";
         quietStartup = "header";
