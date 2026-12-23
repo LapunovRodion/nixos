@@ -82,7 +82,9 @@
     };
     functions.nfu =
       let
-        defaultInputs = builtins.attrNames (builtins.removeAttrs inputs [ "self" "llama-nixpkgs" ]);
+        defaultInputs = builtins.attrNames (
+          builtins.removeAttrs inputs [ "self" "llama-nixpkgs" "qmd" "seppia-nixpkgs" ]
+        );
         proxy = lib.escapeShellArg "http://${osConfig.local.proxyAddress}";
       in
       ''

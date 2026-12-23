@@ -9,6 +9,8 @@
     };
     # Отдельный пин llama + CUDA: nfu его не трогает, nflu обновляет отдельно.
     llama-nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    # Отдельный пин Seppia и её CUDA-зависимостей: nfu seppia-nixpkgs.
+    seppia-nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     home-manager = {
       url = "github:nix-community/home-manager";

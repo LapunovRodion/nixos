@@ -1,4 +1,9 @@
-{ config, pkgs, ... }:
+{
+  config,
+  inputs,
+  pkgs,
+  ...
+}:
 
 # =============================================================
 # desktop — стационарный: NVIDIA RTX 3060 Eagle 12 ГБ, три монитора
@@ -9,6 +14,12 @@
 # стабильны от загрузки к загрузке.
 # =============================================================
 
+let
+  seppiaPkgs = import inputs.seppia-nixpkgs {
+    inherit (pkgs.stdenv.hostPlatform) system;
+    inherit (pkgs) config;
+  };
+in
 {
   imports = [ ./hardware-configuration.nix ];
 
@@ -16,7 +27,7 @@
 
   environment.systemPackages = [
     pkgs.wayvnc
-    (pkgs.callPackage ../../pkgs/seppia.nix { })
+    (seppiaPkgs.callPackage ../../pkgs/seppia.nix { })
   ];
 
   # 5900 — wayvnc (см. hosts/desktop/umbriel.toml). Открыт для всей локалки,

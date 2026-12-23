@@ -494,8 +494,10 @@ in
       plugin_settings."fel/ocr".languages = "eng+rus";
 
       plugin_settings."avivbintangaringga/nix-monitor" = {
-        # Кнопка обновляет lock. Сборка и применение выполняются отдельно.
-        update_command = "${pkgs.nix}/bin/nix flake update --flake ${lib.escapeShellArg osConfig.programs.nh.flake}";
+        # QMD и Seppia обновляются отдельно через nfu с явным именем входа.
+        update_command = "${pkgs.nix}/bin/nix flake update ${
+          lib.escapeShellArgs (builtins.attrNames (builtins.removeAttrs inputs [ "self" "qmd" "seppia-nixpkgs" ]))
+        } --flake ${lib.escapeShellArg osConfig.programs.nh.flake}";
       };
 
       # ---- Уведомления и OSD ---------------------------------------
